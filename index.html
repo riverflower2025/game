@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>插一束花送朋友｜線上插花小遊戲｜川花</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
+<style>
+  :root{--ink:#5a4a3f;--ink2:#9a8878;--line:#ece4d8;--coral:#d9566e;--teal:#2f8a85}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#fff3e3;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #app{display:flex;flex-direction:column;height:100%}
+  header{position:relative;height:64px;flex:none}
+  .tag{position:absolute;left:16px;top:20px;font-weight:700;font-size:14px}
+  .theme{position:absolute;left:50%;top:10px;transform:translateX(-50%);text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:4px 18px;background:#fff;cursor:pointer}
+  .theme small{display:block;font-size:11px;color:var(--ink2)}
+  .theme b{font-size:18px;letter-spacing:2px}
+  .theme b::after{content:" ▾";font-size:11px;color:var(--ink2)}
+  .menu{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:6px;display:none;z-index:50;box-shadow:0 8px 24px #0001}
+  .menu.open{display:block}
+  .menu button{display:block;width:140px;border:0;background:none;padding:8px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
+  .menu button:hover{background:#fbf3f4}
+  #stage{position:relative;flex:1;touch-action:none;overflow:hidden;cursor:crosshair;background:#fff3e3 url(img/bg_studio.jpg) no-repeat center bottom/cover}
+  #flowers{position:absolute;inset:0}
+  .fl{position:absolute;width:0;height:0;pointer-events:none}
+  .fl *{pointer-events:none}
+  .fl .flimg{pointer-events:auto}
+  .rot{position:absolute;bottom:0;transform-origin:50% 100%}
+  .sway{position:absolute;inset:0;transform-origin:50% 100%}
+  .sway.on{animation:sway var(--d,4s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+  @keyframes sway{from{transform:rotate(calc(var(--a,1.4deg) * -1))}to{transform:rotate(var(--a,1.4deg))}}
+  .stem{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:#7c9a5a}
+  .flimg{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;-webkit-user-drag:none}
+  .fl.ghost{opacity:.55}
+  .fl.sel .flimg{filter:drop-shadow(0 0 4px #d9566e) drop-shadow(0 0 1px #d9566e)}
+  #vase{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:900}
+  #label{position:absolute;z-index:950;font-weight:700;font-size:22px;color:#fff;text-shadow:0 0 3px #5a4a3f,0 0 6px #5a4a3f;pointer-events:none;display:none;white-space:nowrap}
+  #hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;color:var(--ink2);transition:opacity .6s;z-index:901;pointer-events:none}
+  #bubble{position:absolute;z-index:960;display:none;gap:2px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 0 0 1.5px var(--line),0 6px 16px #0001}
+  #bubble button{border:0;background:none;font:700 13px inherit;font-family:inherit;padding:6px 10px;border-radius:8px;color:var(--ink);cursor:pointer}
+  #bubble button:hover{background:#fbf3f4;color:var(--coral)}
+  .tray{flex:none;margin:0 auto 12px;width:min(760px,calc(100% - 20px));background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px var(--line),0 8px 24px #0000000d;padding:8px 14px}
+  .tabs{display:flex;gap:4px;margin-bottom:4px}
+  .tabs button{border:0;background:none;font:700 13px inherit;font-family:inherit;color:var(--ink2);padding:3px 12px;border-radius:99px;cursor:pointer}
+  .tabs button.on{background:#e3f2f0;color:var(--teal)}
+  .row{display:flex;gap:4px;overflow-x:auto}
+  .card{flex:none;width:76px;text-align:center;border:2px solid transparent;border-radius:12px;padding:3px 0;cursor:pointer;background:none;font-family:inherit;color:var(--ink)}
+  .card img{height:46px;width:50px;object-fit:contain;display:block;margin:0 auto;pointer-events:none}
+  .card span{font-size:13px;font-weight:700}
+  .card.on{border-color:var(--coral);background:#fff6f7}
+  .acts{display:flex;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:6px}
+  .acts .cnt{margin:0 auto;color:var(--ink2);font-size:14px}
+  .acts .cnt b{font-size:22px;color:var(--ink);margin:0 2px}
+  .pill{border-radius:99px;padding:8px 18px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+  .pill.ghostb{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .pill.main{background:var(--coral);border:0;color:#fff;box-shadow:0 3px 0 #b23f56}
+  .pill.main:disabled{opacity:.4;box-shadow:none;cursor:default}
+  #toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#5a4a3f;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;display:none;z-index:999}
+  .falling{transition:transform .7s cubic-bezier(.5,0,.9,.4),opacity .7s}
+
+  .bookbtn{position:absolute;right:16px;top:16px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:700 13px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+  .veil{position:fixed;inset:0;background:#0000;display:none;z-index:980;align-items:flex-end;justify-content:center;padding:0 10px 14px}
+  .veil.open{display:flex}
+  .veil.dim{background:#3a2e2622}
+  .rcard{width:min(560px,100%);background:#fffdf9;border-radius:20px;box-shadow:0 0 0 1.5px var(--line),0 16px 40px #0002;padding:16px 20px;animation:up .45s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  .rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:2px 10px;border-radius:99px;background:#f3ece2;color:var(--ink2)}
+  .chip.new{background:var(--coral);color:#fff}
+  .rname{font-size:24px;font-weight:700;margin:4px 0 2px}
+  .rscore{display:flex;align-items:flex-end;gap:10px}
+  .rscore b{font-size:48px;line-height:1}
+  .rscore span{font-size:14px;color:var(--ink2);padding-bottom:6px}
+  .stamp{margin-left:auto;width:58px;height:58px;border-radius:50%;border:3px solid var(--coral);color:var(--coral);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;transform:rotate(-8deg)}
+  .marks{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:10px 0;padding:6px 0}
+  .marks small{display:block;font-size:12px;color:var(--ink2)}
+  .marks b{font-size:20px;color:var(--coral)}
+  .rstory{font-size:14px;line-height:1.7}
+  .rguest{font-size:14px;margin-top:6px;color:var(--ink)}
+  .rguest i{font-style:normal;color:var(--ink2);margin-right:6px}
+  .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .rbtns .pill{width:100%}
+  .pill.teal{background:#e3f2f0;border:0;color:var(--teal)}
+  .book{width:min(620px,100%);max-height:84vh;overflow:auto;background:#fffdf9;border-radius:20px;box-shadow:0 0 0 1.5px var(--line),0 16px 40px #0002;padding:14px 18px;margin-bottom:auto;margin-top:6vh;animation:up .35s}
+  .bhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .bhead .x{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink2)}
+  .bgroup{font-weight:700;font-size:14px;margin:10px 0 6px;color:var(--coral)}
+  .bgroup small{color:var(--ink2);font-weight:400;margin-left:6px}
+  .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .bcell{border:1.5px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:13px;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .bcell.lock{color:#c1b4a6;background:#faf7f2}
+  .bcell img{height:54px;display:block;margin:0 auto 4px;pointer-events:none}
+  .bcell .q{font-size:26px;display:block;margin-bottom:2px;pointer-events:none}
+  .bdetail{margin-top:10px;background:#f6f1ea;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px}
+
+  .cardveil{position:fixed;inset:0;background:#fffdf9f2;display:none;z-index:990;overflow:auto}
+  .cardveil.open{display:block}
+  .cwrap{max-width:980px;margin:0 auto;padding:18px 16px 30px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+  @media (max-width:760px){.cwrap{grid-template-columns:1fr;gap:14px}}
+  .cstage{position:relative;width:100%;aspect-ratio:4/5;background:#fff;border-radius:18px;box-shadow:0 0 0 1.5px var(--line),0 12px 30px #0001;overflow:hidden}
+  .cstage img.final{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;opacity:0;z-index:8;pointer-events:none}
+  .cstage.is-playing img.final{animation:card-final-in .48s ease-in 2.58s forwards}
+  .cstage.done img.final{visibility:visible;opacity:1;pointer-events:auto}
+  @keyframes card-final-in{from{visibility:visible;opacity:0}to{visibility:visible;opacity:1}}
+  .card-scene{position:absolute;inset:0}
+  .cstage.done .card-scene{visibility:hidden}
+  .env-wrap{position:absolute;left:12%;bottom:23%;width:76%;aspect-ratio:900/575}
+  .env-piece,.env-fallback,.env-hit{position:absolute;inset:0;width:100%;height:100%}
+  .env-piece,.env-fallback,.env-flap,.env-seal{pointer-events:none}
+  .env-back{z-index:1}
+  .env-front{z-index:3}
+  .env-flap{position:absolute;left:0;top:0;width:100%;height:50.43%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d}
+  .env-flap img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}
+  .env-flap-in{transform:rotateX(180deg)}
+  .cstage.is-playing .env-flap{animation:card-flap .7s cubic-bezier(.44,.12,.33,1) .27s both,card-flap-layer 0s linear .7s forwards}
+  @keyframes card-flap{from{transform:translateY(0) perspective(700px) rotateX(0)}to{transform:translateY(1px) perspective(700px) rotateX(-180deg)}}
+  @keyframes card-flap-layer{to{z-index:1}}
+  .env-seal{position:absolute;left:50%;top:50.43%;width:15%;transform:translate(-50%,-50%);z-index:5}
+  .cstage.is-playing .env-seal{animation:card-seal .32s ease-out both}
+  @keyframes card-seal{
+    0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    36%{opacity:1;transform:translate(-50%,-57%) scale(1.12) rotate(-5deg)}
+    100%{opacity:0;transform:translate(-50%,-68%) scale(.9) rotate(5deg)}
+  }
+  .env-fallback{display:none;z-index:4}
+  .cstage.card-still .env-fallback{display:block}
+  .cstage.card-still :is(.env-piece,.env-flap,.env-seal,.bq-window,.party-balloon){display:none}
+  .env-hit{background:none;border:0;border-radius:5px;cursor:pointer;z-index:7}
+  .env-hit:focus-visible{outline:2px solid #76533c;outline-offset:5px}
+  .cstage.is-playing .env-hit{visibility:hidden}
+  .env-caption{position:absolute;left:5%;right:5%;bottom:8%;text-align:center;color:#76533c;z-index:6;pointer-events:none}
+  .env-caption .to{font-size:clamp(15px,3.8vw,21px);font-weight:700}
+  .env-caption .tap{margin-top:6px;font-size:14px;color:#796354}
+  .cstage.is-playing .env-caption{opacity:0;transition:opacity .2s}
+  .bq-window{position:absolute;inset:0 0 23%;overflow:hidden;z-index:2;pointer-events:none}
+  .bqrise{position:absolute;left:50%;top:67%;width:68%;transform-origin:50% var(--knot-y,50%);opacity:0}
+  .cstage.is-playing .bqrise{animation:card-rise 1.1s cubic-bezier(.2,.75,.25,1) .98s both}
+  @keyframes card-rise{
+    0%{opacity:0;transform:translate(-50%,calc(24% - var(--knot-y,50%))) scale(.43)}
+    26%{opacity:1}
+    100%{opacity:1;transform:translate(-50%,calc(0% - var(--knot-y,50%))) scale(1)}
+  }
+  .party-balloon{position:absolute;top:100%;height:var(--size);width:auto;opacity:0;z-index:5;pointer-events:none}
+  .cstage.is-playing .party-balloon{animation:card-balloon 1.15s ease-out var(--delay) both}
+  @keyframes card-balloon{
+    0%{opacity:0;transform:translate(0,0) rotate(-4deg)}
+    18%{opacity:.96}
+    46%{transform:translate(var(--sway),calc(var(--lift) * .62)) rotate(4deg)}
+    73%{transform:translate(0,calc(var(--lift) * .88)) rotate(-3deg)}
+    100%{opacity:.96;transform:translate(var(--sway),var(--lift)) rotate(2deg)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cstage .card-scene{display:none}
+    .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
+  }
+  .cform h2{font-size:22px;margin-bottom:4px}
+  .cform p.lead{color:var(--ink2);font-size:14px;margin-bottom:10px}
+  .cform label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin:10px 0 4px}
+  .cform input,.cform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:15px inherit;font-family:inherit;color:var(--ink);background:#fff;resize:none}
+  .cform textarea{height:76px}
+  .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
+  .cstage.done + .cform .cbuy{display:block}
+  .cbuy-group + .cbuy-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .cbuy h3{font-size:15px;margin-bottom:6px}
+  .cbuy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cbuy .pill{min-width:0;min-height:44px;padding:8px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2}
+  .cbuy .cbuy-price{background:#f7dce2;border-color:#e3b7bf;color:#a83e55;font-size:20px}
+  .cbuy .pill:hover{filter:brightness(.97)}
+  .cbuy .pill:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .cbuy-note,.cbuy-status{font-size:13px;color:var(--ink)}
+  .cbuy-note,.cbuy-status:not(:empty){margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="tag">川花｜#插一束花</div>
+  </header>
+  <div id="stage">
+    <div id="flowers"></div>
+    <img id="vase" alt="" draggable="false">
+    <div id="label"></div>
+    <div id="bubble"><button data-a="front">往前</button><button data-a="back">往後</button><button data-a="remove">拔掉</button></div>
+    <div id="hint">選一朵花，從花瓶口往上拖一筆，花就沿著那條線長出來</div>
+  </div>
+  <div class="tray">
+    <div class="tabs" id="tabs"></div>
+    <div class="row" id="row"></div>
+    <div class="acts">
+      <button class="pill ghostb" id="undo">拔掉一枝</button>
+      <span class="cnt">插了<b id="count">0</b>枝</span>
+      <button class="pill main" id="done" disabled>插好了！</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<div class="cardveil" id="cardVeil">
+  <div class="cwrap">
+    <div class="cstage" id="cstage">
+      <div class="card-scene">
+        <div class="env-wrap">
+          <img class="env-piece env-back" src="img/card/env-back.png" alt="">
+          <div class="env-flap">
+            <img src="img/card/env-flap-out.png" alt="">
+            <img class="env-flap-in" src="img/card/env-flap-in.png" alt="">
+          </div>
+          <img class="env-piece env-front" src="img/card/env-front.png" alt="">
+          <img class="env-seal" src="img/card/seal.png" alt="">
+          <img class="env-fallback" id="envStill" src="img/card/env-closed-full.png" alt="">
+          <button class="env-hit" id="env" type="button" aria-label="打開信封"></button>
+        </div>
+        <div class="bq-window"><img class="bqrise" id="bqrise" alt=""></div>
+        <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.28s;--lift:-384%;--sway:15%" alt="">
+        <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:1.51s;--lift:-333%;--sway:-18%" alt="">
+        <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:1.74s;--lift:-256%;--sway:-14%" alt="">
+        <div class="env-caption"><div class="to" id="envTo">給 你</div><div class="tap">輕點信封，打開它</div></div>
+      </div>
+      <img class="final" id="finalCard" alt="做好的卡片">
+    </div>
+    <div class="cform">
+      <h2>寫幾句話給他</h2>
+      <p class="lead">卡片做好，可以存到手機，傳給收到花的人。</p>
+      <label for="cTo">寫給誰 <span id="cToN">0／12</span></label>
+      <input id="cTo" maxlength="12" placeholder="例如：媽媽">
+      <label for="cMsg">想說的話 <span id="cMsgN">0／40</span></label>
+      <textarea id="cMsg" maxlength="40" placeholder="例如：謝謝妳一直在。"></textarea>
+      <label for="cFrom">署名（可以不寫） <span id="cFromN">0／8</span></label>
+      <input id="cFrom" maxlength="8" placeholder="例如：小晴">
+      <div class="cbtns">
+        <button class="pill main" id="cPlay">▶ 看一次動畫</button>
+        <button class="pill ghostb" id="cSave">⤓ 存成卡片圖</button>
+        <button class="pill ghostb" id="cShare" hidden>傳給朋友</button>
+        <button class="pill ghostb" id="cBack">← 回去改花</button>
+      </div>
+      <div class="cbuy">
+        <section class="cbuy-group">
+          <h3>寄給朋友</h3>
+          <div class="cbuy-grid">
+            <button class="pill ghostb" type="button">用 LINE 寄出</button>
+            <button class="pill ghostb" type="button">用 Gmail 寄出</button>
+          </div>
+          <p class="cbuy-status" role="status"></p>
+        </section>
+        <section class="cbuy-group">
+          <h3>想送真的花嗎？</h3>
+          <div class="cbuy-grid">
+            <button class="pill ghostb cbuy-price" type="button">$799</button>
+            <button class="pill ghostb cbuy-price" type="button">$1200</button>
+          </div>
+          <p class="cbuy-note">川花花藝師手綁花束</p>
+          <p class="cbuy-status" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
+<canvas id="bqCanvas" width="700" height="760" hidden></canvas>
+
+<script src="flowers.js"></script>
+<script src="vases.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), layer = $("flowers"), vase = $("vase"), label = $("label"), bubble = $("bubble");
+  let tab = "全部", pick = 0, flowers = [], selected = null, drag = null, raf = 0, uid = 0;
+  // 2026-11-29：不要題目、評分、結局、圖鑑。所有花一起放進花盤，想怎麼插就怎麼插。
+  const ALL = FLOWERS;
+
+  // ---- 幾何：花瓶口位置、最長長度 ----
+  let vaseIdx = 0;
+  const BG = { w: 1440, h: 960, table: 0.712 };
+  const geo = () => {
+    const W = stage.clientWidth, H = stage.clientHeight, v = VASES[vaseIdx];
+    const k = Math.min(1, H * 0.3 / 160);
+    const vaseH = v.h * k;
+    vase.style.height = vaseH + "px"; vase.style.width = "auto";
+    vase.style.bottom = Math.max(24, H * 0.05) + "px";
+    const vb = parseFloat(vase.style.bottom), top = H - vb - vaseH;
+    const mouthY = top + vaseH * v.mouth + 3;
+    // 底圖：讓圖裡的木桌剛好在花瓶底下（桌面在圖的 71% 高）
+    const tableY = H - vb, bs = Math.max(W / BG.w, tableY / (BG.h * BG.table), (H + 1) / BG.h);
+    const bw = BG.w * bs, bh = BG.h * bs;
+    stage.style.backgroundSize = bw + "px " + bh + "px";
+    stage.style.backgroundPosition = (W - bw) / 2 + "px " + (tableY - BG.table * bh) + "px";
+    return { W, H, mx: W / 2, mouthY, baseY: mouthY + Math.min(vaseH * 0.14, 22), maxLen: Math.min(H * 0.78, 560), vaseH: Math.max(vaseH, 110) };
+  };
+  vase.src = VASES[0].img;
+  let G = geo();
+  new ResizeObserver(() => { G = geo(); flowers.forEach(place); }).observe(stage);
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const cm = len => Math.round(len / G.maxLen * 60);
+
+  // ---- 建一朵花的元素 ----
+  function makeEl(f) {
+    const el = document.createElement("div"); el.className = "fl";
+    el.innerHTML = '<div class="rot"><div class="sway"><div class="stem"></div><img class="flimg" alt="" draggable="false"></div></div>';
+    el.querySelector("img").src = f.img;
+    f.el = el; return el;
+  }
+  function place(f) {
+    const el = f.el, imgH = clamp(f.len * 0.7, 80, Math.min(260, G.W * 0.34)), w = imgH * 0.7;
+    el.style.left = (G.mx + f.off) + "px"; el.style.top = G.baseY + "px";
+    const rot = el.firstChild; rot.style.width = w + "px"; rot.style.left = (-w / 2) + "px"; rot.style.height = f.len + "px";
+    rot.style.transform = "rotate(" + f.ang + "deg)";
+    const img = el.querySelector("img"); img.style.height = imgH + "px";
+    el.querySelector(".stem").style.height = Math.max(0, f.len - imgH * 0.9) + "px";
+  }
+
+  // ---- 題目、花盤 ----
+  function renderTheme() {
+    const cats = ["全部", "主花", "配花", "葉材", "花瓶"];
+    $("tabs").innerHTML = cats.map(c => '<button class="' + (c === tab ? "on" : "") + '" data-c="' + c + '">' + c + "</button>").join("");
+    if (tab === "花瓶") {
+      $("row").innerHTML = VASES.map((v, i) => '<button class="card' + (i === vaseIdx ? " on" : "") + '" data-v="' + i + '"><img src="' + v.img + '" alt=""><span>' + v.name + "</span></button>").join("");
+      return;
+    }
+    const list = ALL.map((f, i) => [f, i]).filter(([f]) => tab === "全部" || f.cat === tab);
+    if (!list.some(([, i]) => i === pick)) pick = list.length ? list[0][1] : 0;
+    $("row").innerHTML = list.map(([f, i]) => '<button class="card' + (i === pick ? " on" : "") + '" data-i="' + i + '"><img src="' + f.img + '" alt=""><span>' + f.name + "</span></button>").join("");
+  }
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.c; renderTheme(); } };
+  $("row").onclick = e => {
+    const b = e.target.closest(".card"); if (!b) return;
+    if (b.dataset.v !== undefined) { vaseIdx = +b.dataset.v; vase.src = VASES[vaseIdx].img; G = geo(); flowers.forEach(place); renderTheme(); return; }
+    pick = +b.dataset.i; renderTheme();
+  };
+
+  // ---- 拖一筆 ----
+  function fromPointer(x, y) {
+    const off = clamp(drag.sx - G.mx, -G.vaseH * 0.18, G.vaseH * 0.18);
+    const bx = G.mx + off, by = G.mouthY;
+    let dx = x - bx, dy = y - by;
+    if (dy > -10) dy = -10;                       // 往下拖就當作最短
+    const len = clamp(Math.hypot(dx, dy) + (G.baseY - G.mouthY), 70, G.maxLen);
+    const ang = clamp(Math.atan2(dx, -dy) * 180 / Math.PI, -80, 80);
+    return { off, len, ang };
+  }
+  stage.addEventListener("pointerdown", e => {
+    if (e.target.closest("#bubble")) return;
+    const r = stage.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const nearMouth = Math.abs(px - G.mx) < G.vaseH * 0.45 && Math.abs(py - G.mouthY) < G.vaseH * 0.35;
+    const hit = e.target.closest(".fl");
+    if (hit && !nearMouth && !hit.classList.contains("ghost")) { select(flowers.find(f => f.el === hit)); return; }
+    select(null);
+    drag = { sx: e.clientX - r.left, sy: e.clientY - r.top, id: e.pointerId };
+    const src = ALL[pick];
+    drag.f = { img: src.img, name: src.name, cat: src.cat, off: 0, len: 70, ang: 0 };
+    layer.appendChild(makeEl(drag.f)); drag.f.el.classList.add("ghost");
+    drag.f.el.style.zIndex = 800;
+    stage.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  function move(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    drag.x = x; drag.y = y;
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0; if (!drag) return;
+      Object.assign(drag.f, fromPointer(drag.x, drag.y)); place(drag.f);
+      label.style.display = "block";
+      label.textContent = cm(drag.f.len) + "cm　" + Math.round(drag.f.ang) + "°";
+      label.style.left = (drag.x + 16) + "px"; label.style.top = (drag.y - 40) + "px";
+    });
+  }
+  stage.addEventListener("pointermove", move);
+  stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const f = drag.f; drag = null; label.style.display = "none";
+    if (f.len < 75) { f.el.remove(); return; }   // 只是點一下就不插
+    f.el.classList.remove("ghost"); f.id = ++uid; flowers.push(f); restack(); grow(f); update();
+    $("hint").style.opacity = 0;
+  }
+
+  // ---- 長出來（彈一下）＋微風搖 ----
+  function grow(f) {
+    const rot = f.el.firstChild, a = "rotate(" + f.ang + "deg)";
+    rot.animate([
+      { transform: a + " scale(.6,0)" },
+      { transform: a + " scale(1.03,1.06)", offset: .6 },
+      { transform: a + " scale(.99,.98)", offset: .82 },
+      { transform: a + " scale(1,1)" }
+    ], { duration: 560, easing: "cubic-bezier(.2,.7,.3,1)" });
+    const s = f.el.querySelector(".sway");
+    s.style.setProperty("--d", (3.2 + Math.random() * 2.6).toFixed(2) + "s");
+    s.style.setProperty("--dl", (-Math.random() * 3).toFixed(2) + "s");
+    s.style.setProperty("--a", (0.8 + 1.6 * f.len / G.maxLen).toFixed(2) + "deg");
+    setTimeout(() => s.classList.add("on"), 560);
+  }
+
+  // ---- 選花、前後、拔掉 ----
+  function restack() { flowers.forEach((f, i) => f.el.style.zIndex = i + 1); }
+  function select(f) {
+    flowers.forEach(x => x.el.classList.remove("sel"));
+    selected = f || null;
+    if (!f) { bubble.style.display = "none"; return; }
+    f.el.classList.add("sel");
+    const r = f.el.querySelector("img").getBoundingClientRect(), s = stage.getBoundingClientRect();
+    bubble.style.display = "flex";
+    bubble.style.left = clamp(r.left - s.left + r.width / 2 - 85, 8, s.width - 180) + "px";
+    bubble.style.top = Math.max(8, r.top - s.top - 46) + "px";
+  }
+  bubble.onclick = e => {
+    const a = e.target.dataset.a; if (!a || !selected) return;
+    const i = flowers.indexOf(selected);
+    if (a === "front" && i < flowers.length - 1) { flowers.splice(i, 1); flowers.splice(i + 1, 0, selected); }
+    if (a === "back" && i > 0) { flowers.splice(i, 1); flowers.splice(i - 1, 0, selected); }
+    if (a === "remove") { pull(selected); select(null); return; }
+    restack(); select(selected);
+  };
+  function pull(f) {
+    flowers.splice(flowers.indexOf(f), 1);
+    const el = f.el; el.classList.add("falling");
+    el.style.transform = "translateY(-40px)"; el.style.opacity = 0;
+    setTimeout(() => el.remove(), 700); update();
+  }
+  $("undo").onclick = () => { if (flowers.length) { pull(selected || flowers[flowers.length - 1]); select(null); } };
+  function update() { $("count").textContent = flowers.length; $("done").disabled = !flowers.length; }
+  function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 1800); }
+
+
+  // 插好了 → 直接做成卡片（沒有評分、結局、圖鑑）
+  $("done").onclick = () => { if (!flowers.length) return; select(null); openCard(); };
+
+  // ================= 做成卡片（全部在讀者自己的瀏覽器裡完成，不上傳） =================
+  const bunting = new Image(), bow = new Image(), bird = new Image(), gift = new Image();
+  bunting.src = "img/card/bunting.png";
+  bow.src = "img/card/bow.png";
+  bird.src = "img/card/bird.png";
+  gift.src = "img/card/gift.png";
+  const cardStage = $("cstage");
+  const stillEnvelope = $("envStill");
+  const decoded = images => Promise.all(images.map(im => im.decode())).then(() => true, () => false);
+  const cardArtReady = decoded([bunting, bow, bird, gift]);
+  const motionArtReady = decoded([...cardStage.querySelectorAll(".card-scene img[src]")].filter(im => im !== stillEnvelope));
+  const stillArtReady = decoded([stillEnvelope]);
+  const reduceCardMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let cardFlowers = [], openingCard = false, canShowEnvelope = false;
+
+  const imgHOf = f => clamp(f.len * 0.7, 80, Math.min(260, G.W * 0.34));
+  const natRatio = f => { const im = f.el.querySelector("img"); return (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.7; };
+  function bounds() {
+    let minX = Infinity, maxX = -Infinity, minY = 0;
+    cardFlowers.forEach(f => {
+      const a = f.ang * Math.PI / 180, h = imgHOf(f), w = h * natRatio(f);
+      [[0, 0], [-w / 2, -f.len], [w / 2, -f.len], [-w / 2, -f.len + h], [w / 2, -f.len + h]].forEach(([x, y]) => {
+        const X = f.off + x * Math.cos(a) - y * Math.sin(a), Y = x * Math.sin(a) + y * Math.cos(a);
+        minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y);
+      });
+    });
+    return { minX, maxX, minY };
+  }
+  function drawBouquet(ctx, box) {
+    const b = bounds(), tail = 70, bw = Math.max(60, b.maxX - b.minX), bh = -b.minY + tail;
+    const s = Math.min(box.w / bw, box.h / bh, 2.4);
+    const ox = box.x + box.w / 2 - (b.minX + b.maxX) / 2 * s;
+    const baseY = box.y + box.h / 2 - (b.minY * s + tail * s) / 2;
+    cardFlowers.forEach(f => {
+      const h = imgHOf(f), w = h * natRatio(f), stemH = Math.max(0, f.len - h * 0.9);
+      ctx.save(); ctx.translate(ox + f.off * s, baseY); ctx.rotate(f.ang * Math.PI / 180);
+      ctx.fillStyle = "#7c9a5a"; ctx.fillRect(-1.6 * s, -stemH * s, 3.2 * s, stemH * s + tail * 0.55 * s);
+      ctx.drawImage(f.el.querySelector("img"), -w * s / 2, -f.len * s, w * s, h * s);
+      ctx.restore();
+    });
+    // 蝴蝶結（把花束綁起來）
+    const cx = ox + (cardFlowers.reduce((t, f) => t + f.off, 0) / cardFlowers.length) * s;
+    const cy = baseY + tail * 0.15 * s;
+    const bowRatio = bow.naturalHeight / bow.naturalWidth, knotX = .52, knotY = .36;
+    // 花束特別高時，讓垂下來的緞帶停在留言上方。
+    const bottom = Math.min(ctx.canvas.height, box.y + box.h + 36);
+    const maxBowW = (bottom - cy) / (bowRatio * (1 - knotY));
+    const bowW = Math.min(Math.max(120, bw * s * .4), maxBowW), bowH = bowW * bowRatio;
+    ctx.drawImage(bow, cx - bowW * knotX, cy - bowH * knotY, bowW, bowH);
+    return cy;
+  }
+  const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+  const CARD_TITLE = "送你一束花";
+  const CARD_TITLE_FONT = '600 92px "Noto Serif TC","PMingLiU","MingLiU",serif';
+  function wrap(ctx, text, maxW) {
+    const lines = []; let line = "";
+    for (const ch of text) { if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch; }
+    if (line) lines.push(line); return lines;
+  }
+  function renderCard() {
+    if (!cardFlowers.length) return false;
+    const c = $("cardCanvas"), ctx = c.getContext("2d"), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#FFFDF8"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#efe5d6"; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
+    // 彩旗
+    const flagRatio = bunting.naturalHeight / bunting.naturalWidth;
+    const flagW = Math.min(W * .9, 144 / flagRatio);
+    ctx.drawImage(bunting, (W - flagW) / 2, 30, flagW, flagW * flagRatio);
+    // 大字
+    ctx.font = CARD_TITLE_FONT; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#4A5F78"; ctx.textAlign = "left";
+    const chars = [...CARD_TITLE], gap = 8, widths = chars.map(ch => ctx.measureText(ch).width);
+    let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+    chars.forEach((ch, i) => { ctx.fillText(ch, x, 255); x += widths[i] + gap; });
+    // 鳥和禮物放在花束框兩側，底緣留在文字上方。
+    [[bird, 44], [gift, W - 140]].forEach(([im, left]) => {
+      const scale = Math.min(96 / im.naturalWidth, 82 / im.naturalHeight);
+      const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+      ctx.drawImage(im, left + (96 - w) / 2, 952 - h, w, h);
+    });
+    drawBouquet(ctx, { x: 150, y: 330, w: 780, h: 620 });
+    // 字
+    const to = $("cTo").value.trim(), msg = $("cMsg").value.trim(), from = $("cFrom").value.trim();
+    ctx.fillStyle = "#5a4a3f"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    let y = 1035;
+    if (to) { ctx.font = "700 46px " + FONT; ctx.fillText("給 " + to + "：", 110, y); y += 70; }
+    if (msg) { ctx.font = "400 40px " + FONT; ctx.fillStyle = "#6b5a4c"; wrap(ctx, msg, 860).slice(0, 3).forEach(l => { ctx.fillText(l, 110, y); y += 58; }); }
+    if (from) { ctx.font = "400 38px " + FONT; ctx.fillStyle = "#8a7868"; ctx.textAlign = "right"; ctx.fillText("—— " + from, W - 110, Math.max(y + 10, 1250)); }
+    ctx.font = "400 26px " + FONT; ctx.fillStyle = "#b3a493"; ctx.textAlign = "center"; ctx.fillText("riverflower2025.com", W / 2, H - 52);
+    $("finalCard").src = c.toDataURL("image/png");
+    return true;
+  }
+  function renderBq() {
+    const c = $("bqCanvas"), ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    const cy = drawBouquet(ctx, { x: 20, y: 20, w: c.width - 40, h: c.height - 40 });
+    const rise = $("bqrise");
+    rise.style.setProperty("--knot-y", `${cy / c.height * 100}%`);
+    rise.src = c.toDataURL("image/png");
+  }
+  let cardTimer = 0, cardReplayTimer = 0, cardFinishTimer = 0;
+  function onCardInput() {
+    [["cTo", 12], ["cMsg", 40], ["cFrom", 8]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; });
+    $("envTo").textContent = "給 " + ($("cTo").value.trim() || "你");
+    clearTimeout(cardTimer); cardTimer = setTimeout(renderCard, 150);
+  }
+  ["cTo", "cMsg", "cFrom"].forEach(id => $(id).addEventListener("input", onCardInput));
+  function stopCardPlayback() {
+    clearTimeout(cardReplayTimer);
+    clearTimeout(cardFinishTimer);
+  }
+  function finishCard() {
+    stopCardPlayback();
+    cardStage.classList.remove("is-playing");
+    cardStage.classList.add("done");
+    $("env").disabled = true;
+  }
+  function resetCardPlayback() {
+    stopCardPlayback();
+    cardStage.classList.remove("is-playing", "done");
+    if (reduceCardMotion.matches || !canShowEnvelope) {
+      finishCard();
+      return false;
+    }
+    $("env").disabled = false;
+    return true;
+  }
+  function playCard() {
+    if (cardStage.classList.contains("is-playing") || cardStage.classList.contains("done")) return;
+    clearTimeout(cardReplayTimer);
+    if (reduceCardMotion.matches) { finishCard(); return; }
+    $("env").disabled = true;
+    cardStage.classList.add("is-playing");
+    // 與最後一張圖淡入的延遲（2.58 秒）加上淡入時間（.48 秒）對齊。
+    cardFinishTimer = setTimeout(finishCard, 3060);
+  }
+  async function openCard() {
+    if (!flowers.length || openingCard) return;
+    openingCard = true;
+    const bouquet = flowers.slice();
+    try {
+      const [artReady, motionReady] = await Promise.all([cardArtReady, motionArtReady]);
+      if (!artReady) { toast("卡片插圖讀不到"); return; }
+      await Promise.all(bouquet.map(f => f.el.querySelector("img").decode()));
+      if (document.fonts) await document.fonts.load(CARD_TITLE_FONT, CARD_TITLE).catch(() => {});
+      cardFlowers = bouquet;
+      canShowEnvelope = motionReady || await stillArtReady;
+      cardStage.classList.toggle("card-still", !motionReady);
+      if (motionReady) {
+        renderBq();
+        await $("bqrise").decode();
+      }
+      renderCard();
+      await $("finalCard").decode();
+      resetCardPlayback();
+      $("cardVeil").classList.add("open");
+      const probe = new File([new Blob()], "x.png", { type: "image/png" });
+      $("cShare").hidden = !!window.claude || !(navigator.canShare && navigator.canShare({ files: [probe] }));
+    } catch {
+      toast("卡片做不出來，請再試一次");
+    } finally {
+      openingCard = false;
+    }
+  }
+  $("env").onclick = playCard;
+  $("cPlay").onclick = () => {
+    if (!resetCardPlayback()) return;
+    cardStage.scrollIntoView({ block: "nearest" });
+    cardReplayTimer = setTimeout(playCard, 420);
+  };
+  reduceCardMotion.addEventListener("change", () => {
+    if ($("cardVeil").classList.contains("open")) resetCardPlayback();
+  });
+  let claudeDL = null;
+  if (window.claude && window.claude.use) window.claude.use("downloads").then(x => { claudeDL = x; }).catch(() => {});
+  $("cSave").onclick = () => {
+    if (!renderCard()) return;
+    $("cardCanvas").toBlob(b => {
+      if (!b) { toast("卡片存不下來，請再試一次"); return; }
+      if (claudeDL) {
+        claudeDL.save({ filename: "川花花束卡.png", data: b })
+          .then(() => toast("卡片存好了"))
+          .catch(e => toast(e && e.code === "declined" ? "沒有存下來" : "這裡存不了，請長按左邊的卡片圖存起來"));
+        return;
+      }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花花束卡.png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("卡片存好了");
+    }, "image/png");
+  };
+  $("cShare").onclick = () => {
+    if (!renderCard()) return;
+    $("cardCanvas").toBlob(b => {
+      if (!b) return;
+      const file = new File([b], "川花花束卡.png", { type: "image/png" });
+      navigator.share({ files: [file] }).catch(() => {});
+    }, "image/png");
+  };
+  $("cBack").onclick = () => {
+    stopCardPlayback();
+    clearTimeout(cardTimer);
+    $("cardVeil").classList.remove("open");
+  };
+  renderTheme(); update();
+})();
+</script>
+<script>
+(() => {
+  let activeStatus = null;
+  let statusTimer;
+  document.querySelector(".cbuy").addEventListener("click", event => {
+    const button = event.target.closest(".cbuy-grid button");
+    if (!button) return;
+
+    const status = button.closest(".cbuy-group").querySelector(".cbuy-status");
+    clearTimeout(statusTimer);
+    if (activeStatus && activeStatus !== status) activeStatus.textContent = "";
+    activeStatus = status;
+    status.textContent = "這個功能快好了，敬請期待";
+    statusTimer = setTimeout(() => { status.textContent = ""; }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
