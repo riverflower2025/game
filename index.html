@@ -166,6 +166,16 @@
     .cstage .card-scene{display:none}
     .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
   }
+  .cdelivery{display:none;margin-top:10px}
+  .cstage.done + .cdelivery{display:block}
+  .cdelivery .tabs{margin-bottom:0}
+  .cdelivery button:focus-visible{outline:2px solid var(--river-deep);outline-offset:2px}
+  .cdelivery button:disabled{opacity:.4;cursor:default}
+  .wrap-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:300px;margin-top:4px}
+  .wrap-options[hidden]{display:none}
+  .wrap-options .card{width:auto;min-width:0;padding:3px 2px}
+  .wrap-thumb{display:grid;place-items:center;width:50px;max-width:100%;height:46px;margin:0 auto}
+  .wrap-thumb img{grid-area:1/1;max-width:100%}
   .cform h2{font:600 22px/1.45 var(--serif);letter-spacing:2px;color:var(--river-deep);margin-bottom:4px}
   .cform p.lead{color:var(--ink2);font:300 14px/1.6 var(--sans);margin-bottom:10px}
   .cform label{display:flex;justify-content:space-between;font:400 13px/1.5 var(--sans);color:var(--ink2);margin:10px 0 4px}
@@ -173,7 +183,7 @@
   .cform textarea{height:76px}
   .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
-  .cstage.done + .cform .cbuy{display:block}
+  .cpreview:has(> .cstage.done) + .cform .cbuy{display:block}
   .cbuy-group + .cbuy-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .cbuy h3{font:600 15px/1.5 var(--serif);letter-spacing:1px;color:var(--river-deep);margin-bottom:6px}
   .cbuy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -211,26 +221,49 @@
 <div id="toast"></div>
 <div class="cardveil" id="cardVeil">
   <div class="cwrap">
-    <div class="cstage" id="cstage">
-      <div class="card-scene">
-        <div class="env-wrap">
-          <img class="env-piece env-back" src="img/card/env-back.png" alt="">
-          <div class="env-flap">
-            <img src="img/card/env-flap-out.png" alt="">
-            <img class="env-flap-in" src="img/card/env-flap-in.png" alt="">
+    <div class="cpreview">
+      <div class="cstage" id="cstage">
+        <div class="card-scene">
+          <div class="env-wrap">
+            <img class="env-piece env-back" src="img/card/env-back.png" alt="">
+            <div class="env-flap">
+              <img src="img/card/env-flap-out.png" alt="">
+              <img class="env-flap-in" src="img/card/env-flap-in.png" alt="">
+            </div>
+            <img class="env-piece env-front" src="img/card/env-front.png" alt="">
+            <img class="env-seal" src="img/card/seal.png" alt="">
+            <img class="env-fallback" id="envStill" src="img/card/env-closed-full.png" alt="">
+            <button class="env-hit" id="env" type="button" aria-label="拆開信封"></button>
           </div>
-          <img class="env-piece env-front" src="img/card/env-front.png" alt="">
-          <img class="env-seal" src="img/card/seal.png" alt="">
-          <img class="env-fallback" id="envStill" src="img/card/env-closed-full.png" alt="">
-          <button class="env-hit" id="env" type="button" aria-label="拆開信封"></button>
+          <div class="bq-window"><img class="bqrise" id="bqrise" alt=""></div>
+          <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.28s;--lift:-384%;--sway:15%" alt="">
+          <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:1.51s;--lift:-333%;--sway:-18%" alt="">
+          <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:1.74s;--lift:-256%;--sway:-14%" alt="">
+          <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">輕輕拆開</div></div>
         </div>
-        <div class="bq-window"><img class="bqrise" id="bqrise" alt=""></div>
-        <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.28s;--lift:-384%;--sway:15%" alt="">
-        <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:1.51s;--lift:-333%;--sway:-18%" alt="">
-        <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:1.74s;--lift:-256%;--sway:-14%" alt="">
-        <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">輕輕拆開</div></div>
+        <img class="final" id="finalCard" alt="做好的卡片">
       </div>
-      <img class="final" id="finalCard" alt="做好的卡片">
+      <div class="cdelivery">
+        <div class="tabs" id="sendStyles" role="group" aria-label="怎麼送">
+          <button type="button" class="on" data-send-style="vase" aria-pressed="true">花瓶</button>
+          <button type="button" data-send-style="wrap" aria-pressed="false">花束</button>
+          <button type="button" data-send-style="bow" aria-pressed="false">蝴蝶結</button>
+        </div>
+        <div class="wrap-options" id="wrapStyles" role="group" aria-label="包裝紙" hidden>
+          <button type="button" class="card on" data-wrap="kraft" aria-pressed="true">
+            <span class="wrap-thumb"><img src="img/card/wraps/wrap-kraft-back.png" alt=""><img src="img/card/wraps/wrap-kraft-front.png" alt=""></span>
+            <span>牛皮紙</span>
+          </button>
+          <button type="button" class="card" data-wrap="cream" aria-pressed="false">
+            <span class="wrap-thumb"><img src="img/card/wraps/wrap-cream-back.png" alt=""><img src="img/card/wraps/wrap-cream-front.png" alt=""></span>
+            <span>奶白棉紙</span>
+          </button>
+          <button type="button" class="card" data-wrap="blush" aria-pressed="false">
+            <span class="wrap-thumb"><img src="img/card/wraps/wrap-blush-back.png" alt=""><img src="img/card/wraps/wrap-blush-front.png" alt=""></span>
+            <span>淡粉霧面紙</span>
+          </button>
+        </div>
+      </div>
     </div>
     <div class="cform">
       <h2>寫幾句話，夾在花裡</h2>
@@ -298,7 +331,7 @@
     const bw = BG.w * bs, bh = BG.h * bs;
     stage.style.backgroundSize = bw + "px " + bh + "px";
     stage.style.backgroundPosition = (W - bw) / 2 + "px " + (tableY - BG.table * bh) + "px";
-    return { W, H, mx: W / 2, mouthY, baseY: mouthY + Math.min(vaseH * 0.14, 22), maxLen: Math.min(H * 0.78, 560), vaseH: Math.max(vaseH, 110) };
+    return { W, H, mx: W / 2, mouthY, baseY: mouthY + Math.min(vaseH * 0.14, 22), maxLen: Math.min(H * 0.78, 560), vaseH: Math.max(vaseH, 110), vaseHeight: vaseH, vaseTop: top };
   };
   vase.src = VASES[0].img;
   let G = geo();
@@ -448,38 +481,53 @@
   gift.src = "img/card/gift.png";
   const cardStage = $("cstage");
   const stillEnvelope = $("envStill");
+  const sendStyles = $("sendStyles"), wrapStyles = $("wrapStyles");
+  const sendButtons = [...sendStyles.querySelectorAll("[data-send-style]")];
+  const wrapButtons = [...wrapStyles.querySelectorAll("[data-wrap]")];
   const decoded = images => Promise.all(images.map(im => im.decode())).then(() => true, () => false);
   const cardArtReady = decoded([bunting, bow, bird, gift]);
+  const wrapArt = new Map();
+  const wrapArtReady = Promise.all(wrapButtons.map(async button => {
+    const images = [...button.querySelectorAll("img")];
+    button.disabled = !await decoded(images);
+    if (!button.disabled) wrapArt.set(button.dataset.wrap, images);
+  }));
   const motionArtReady = decoded([...cardStage.querySelectorAll(".card-scene img[src]")].filter(im => im !== stillEnvelope));
   const stillArtReady = decoded([stillEnvelope]);
   const reduceCardMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let cardFlowers = [], openingCard = false, canShowEnvelope = false;
+  let cardGeo, cardVase, sendStyle = "vase", wrapKey = "kraft";
 
-  const imgHOf = f => clamp(f.len * 0.7, 80, Math.min(260, G.W * 0.34));
+  const imgHOf = f => clamp(f.len * 0.7, 80, Math.min(260, cardGeo.W * 0.34));
   const natRatio = f => { const im = f.el.querySelector("img"); return (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.7; };
   function bounds() {
-    let minX = Infinity, maxX = -Infinity, minY = 0;
+    let minX = Infinity, maxX = -Infinity, minY = 0, maxY = 0;
     cardFlowers.forEach(f => {
       const a = f.ang * Math.PI / 180, h = imgHOf(f), w = h * natRatio(f);
       [[0, 0], [-w / 2, -f.len], [w / 2, -f.len], [-w / 2, -f.len + h], [w / 2, -f.len + h]].forEach(([x, y]) => {
         const X = f.off + x * Math.cos(a) - y * Math.sin(a), Y = x * Math.sin(a) + y * Math.cos(a);
-        minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y);
+        minX = Math.min(minX, X); maxX = Math.max(maxX, X);
+        minY = Math.min(minY, Y); maxY = Math.max(maxY, Y);
       });
     });
-    return { minX, maxX, minY };
+    return { minX, maxX, minY, maxY };
+  }
+  function drawFlowers(ctx, s, ox, baseY, extraStem = 0) {
+    cardFlowers.forEach(f => {
+      const h = imgHOf(f), w = h * natRatio(f), stemH = Math.max(0, f.len - h * 0.9);
+      ctx.save(); ctx.translate(ox + f.off * s, baseY); ctx.rotate(f.ang * Math.PI / 180);
+      ctx.fillStyle = "#7c9a5a";
+      if (stemH || extraStem) ctx.fillRect(-1.6 * s, -stemH * s, 3.2 * s, stemH * s + extraStem * s);
+      ctx.drawImage(f.el.querySelector("img"), -w * s / 2, -f.len * s, w * s, h * s);
+      ctx.restore();
+    });
   }
   function drawBouquet(ctx, box) {
     const b = bounds(), tail = 70, bw = Math.max(60, b.maxX - b.minX), bh = -b.minY + tail;
     const s = Math.min(box.w / bw, box.h / bh, 2.4);
     const ox = box.x + box.w / 2 - (b.minX + b.maxX) / 2 * s;
     const baseY = box.y + box.h / 2 - (b.minY * s + tail * s) / 2;
-    cardFlowers.forEach(f => {
-      const h = imgHOf(f), w = h * natRatio(f), stemH = Math.max(0, f.len - h * 0.9);
-      ctx.save(); ctx.translate(ox + f.off * s, baseY); ctx.rotate(f.ang * Math.PI / 180);
-      ctx.fillStyle = "#7c9a5a"; ctx.fillRect(-1.6 * s, -stemH * s, 3.2 * s, stemH * s + tail * 0.55 * s);
-      ctx.drawImage(f.el.querySelector("img"), -w * s / 2, -f.len * s, w * s, h * s);
-      ctx.restore();
-    });
+    drawFlowers(ctx, s, ox, baseY, tail * .55);
     // 蝴蝶結（把花束綁起來）
     const cx = ox + (cardFlowers.reduce((t, f) => t + f.off, 0) / cardFlowers.length) * s;
     const cy = baseY + tail * 0.15 * s;
@@ -490,6 +538,36 @@
     const bowW = Math.min(Math.max(120, bw * s * .4), maxBowW), bowH = bowW * bowRatio;
     ctx.drawImage(bow, cx - bowW * knotX, cy - bowH * knotY, bowW, bowH);
     return cy;
+  }
+  function drawDelivery(ctx, box) {
+    if (sendStyle === "bow") return drawBouquet(ctx, box);
+    const b = bounds();
+    let back, front, w, h, top;
+    if (sendStyle === "vase") {
+      front = cardVase;
+      h = cardGeo.vaseHeight;
+      w = h * front.naturalWidth / front.naturalHeight;
+      // 保留插花時的瓶口和花莖起點距離。花瓶最後畫，順序也跟插花時一樣。
+      top = cardGeo.vaseTop - cardGeo.baseY;
+    } else {
+      [back, front] = wrapArt.get(wrapKey);
+      const longest = Math.max(...cardFlowers.map(f => f.len));
+      const outerStem = Math.max(...cardFlowers.map(f => Math.abs(f.off)));
+      // 前片在花莖收束的高度左右各蓋住 110 像素。
+      w = Math.max(clamp(longest * .72, 144, 245), (outerStem + 6) * front.naturalWidth / 110);
+      h = w * front.naturalHeight / front.naturalWidth;
+      top = -h * 245 / 520;
+    }
+    const minX = Math.min(b.minX, -w / 2), maxX = Math.max(b.maxX, w / 2);
+    const minY = Math.min(b.minY, top), maxY = Math.max(b.maxY, top + h);
+    const s = Math.min(box.w / (maxX - minX), box.h / (maxY - minY));
+    const ox = box.x + box.w / 2 - (minX + maxX) / 2 * s;
+    const baseY = box.y + box.h / 2 - (minY + maxY) / 2 * s;
+    const left = ox - w * s / 2, y = baseY + top * s;
+    if (back) ctx.drawImage(back, left, y, w * s, h * s);
+    drawFlowers(ctx, s, ox, baseY);
+    ctx.drawImage(front, left, y, w * s, h * s);
+    return baseY;
   }
   const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
   const CARD_TITLE = "送你一枝春";
@@ -521,7 +599,7 @@
       const w = im.naturalWidth * scale, h = im.naturalHeight * scale;
       ctx.drawImage(im, left + (96 - w) / 2, 952 - h, w, h);
     });
-    drawBouquet(ctx, { x: 150, y: 330, w: 780, h: 620 });
+    drawDelivery(ctx, { x: 150, y: 330, w: 780, h: 620 });
     // 字
     const to = $("cTo").value.trim(), msg = $("cMsg").value.trim(), from = $("cFrom").value.trim();
     ctx.fillStyle = "#4A4844"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
@@ -536,11 +614,35 @@
   function renderBq() {
     const c = $("bqCanvas"), ctx = c.getContext("2d");
     ctx.clearRect(0, 0, c.width, c.height);
-    const cy = drawBouquet(ctx, { x: 20, y: 20, w: c.width - 40, h: c.height - 40 });
+    const cy = drawDelivery(ctx, { x: 20, y: 20, w: c.width - 40, h: c.height - 40 });
     const rise = $("bqrise");
     rise.style.setProperty("--knot-y", `${cy / c.height * 100}%`);
     rise.src = c.toDataURL("image/png");
   }
+  function updateDeliveryChoices() {
+    wrapStyles.hidden = sendStyle !== "wrap";
+    for (const button of [...sendButtons, ...wrapButtons]) {
+      const on = button.dataset.sendStyle === sendStyle || button.dataset.wrap === wrapKey;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+  }
+  function setDelivery(style, paper) {
+    if (!cardFlowers.length || (style === sendStyle && paper === wrapKey)) return;
+    sendStyle = style;
+    wrapKey = paper;
+    updateDeliveryChoices();
+    renderCard();
+    if (!cardStage.classList.contains("card-still")) renderBq();
+  }
+  sendStyles.onclick = e => {
+    const button = e.target.closest("[data-send-style]");
+    if (button && !button.disabled) setDelivery(button.dataset.sendStyle, wrapKey);
+  };
+  wrapStyles.onclick = e => {
+    const button = e.target.closest("[data-wrap]");
+    if (button && !button.disabled && sendStyle === "wrap") setDelivery("wrap", button.dataset.wrap);
+  };
   let cardTimer = 0, cardReplayTimer = 0, cardFinishTimer = 0;
   function onCardInput() {
     [["cTo", 12], ["cMsg", 40], ["cFrom", 8]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; });
@@ -580,13 +682,20 @@
   async function openCard() {
     if (!flowers.length || openingCard) return;
     openingCard = true;
-    const bouquet = flowers.slice();
+    const bouquet = flowers.slice(), arrangementGeo = G, vaseImage = new Image();
+    vaseImage.src = VASES[vaseIdx].img;
     try {
-      const [artReady, motionReady] = await Promise.all([cardArtReady, motionArtReady]);
-      if (!artReady) { toast("花的圖還沒到，等一下再試"); return; }
+      const [artReady, motionReady, vaseReady] = await Promise.all([cardArtReady, motionArtReady, decoded([vaseImage]), wrapArtReady]);
+      if (!artReady || !vaseReady) { toast("花的圖還沒到，等一下再試"); return; }
       await Promise.all(bouquet.map(f => f.el.querySelector("img").decode()));
       if (document.fonts) await document.fonts.load(CARD_TITLE_FONT, CARD_TITLE).catch(() => {});
       cardFlowers = bouquet;
+      cardGeo = arrangementGeo;
+      cardVase = vaseImage;
+      sendStyle = "vase";
+      wrapKey = wrapButtons.find(button => !button.disabled)?.dataset.wrap;
+      sendButtons.find(button => button.dataset.sendStyle === "wrap").disabled = !wrapKey;
+      updateDeliveryChoices();
       canShowEnvelope = motionReady || await stillArtReady;
       cardStage.classList.toggle("card-still", !motionReady);
       if (motionReady) {
