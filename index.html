@@ -5,15 +5,27 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>插一束花送朋友｜線上插花小遊戲｜川花</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&amp;family=Noto+Sans+TC:wght@300;400;500&amp;family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 <style>
-  :root{--ink:#5a4a3f;--ink2:#9a8878;--line:#ece4d8;--coral:#d9566e;--teal:#2f8a85}
+  :root{
+    --river-deep:#4A5A7C;--river-mid:#96A1C3;--gold-text:#7D5A2B;
+    --ink:#4A4844;--ink2:#666259;--line:#E3DDD1;--pink-deep:#93323F;--pink-light:#E8D6D8;
+    --coral:#d9566e;--teal:#2f8a85;
+    --serif:"Noto Serif TC","PMingLiU",Georgia,serif;
+    --sans:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    --eng:"Cormorant Garamond",Georgia,serif;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{background:#fff3e3;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+  body{background:#fff3e3;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-user-select:none;user-select:none}
   #app{display:flex;flex-direction:column;height:100%}
-  header{position:relative;height:64px;flex:none}
-  .tag{position:absolute;left:16px;top:20px;font-weight:700;font-size:14px}
+  header{position:relative;flex:none;padding:8px 16px}
+  .brand-eyebrow{font:italic 300 13px/1.2 var(--eng);letter-spacing:5px;color:var(--gold-text)}
+  .tag{font:600 clamp(19px,4vw,24px)/1.35 var(--serif);letter-spacing:2.5px;color:var(--river-deep)}
+  .tag-separator{color:var(--river-mid);font-weight:400}
+  #hint{margin-top:3px;font:300 13px/1.5 var(--sans);color:var(--ink2);transition:opacity .6s}
   .theme{position:absolute;left:50%;top:10px;transform:translateX(-50%);text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:4px 18px;background:#fff;cursor:pointer}
   .theme small{display:block;font-size:11px;color:var(--ink2)}
   .theme b{font-size:18px;letter-spacing:2px}
@@ -37,26 +49,25 @@
   .fl.sel .flimg{filter:drop-shadow(0 0 4px #d9566e) drop-shadow(0 0 1px #d9566e)}
   #vase{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:900}
   #label{position:absolute;z-index:950;font-weight:700;font-size:22px;color:#fff;text-shadow:0 0 3px #5a4a3f,0 0 6px #5a4a3f;pointer-events:none;display:none;white-space:nowrap}
-  #hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;color:var(--ink2);transition:opacity .6s;z-index:901;pointer-events:none}
-  #bubble{position:absolute;z-index:960;display:none;gap:2px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 0 0 1.5px var(--line),0 6px 16px #0001}
-  #bubble button{border:0;background:none;font:700 13px inherit;font-family:inherit;padding:6px 10px;border-radius:8px;color:var(--ink);cursor:pointer}
-  #bubble button:hover{background:#fbf3f4;color:var(--coral)}
+  #bubble{position:absolute;z-index:960;display:none;gap:2px;background:#fff;border-radius:99px;padding:1px 4px;box-shadow:0 0 0 1px var(--line),0 6px 16px #0001}
+  #bubble button{min-width:44px;min-height:44px;border:0;background:none;font:400 13px/1.4 var(--sans);padding:4px 10px;border-radius:99px;color:var(--ink);cursor:pointer}
+  #bubble button:hover{background:var(--pink-light);color:var(--pink-deep)}
   .tray{flex:none;margin:0 auto 12px;width:min(760px,calc(100% - 20px));background:#fff;border-radius:20px;box-shadow:0 0 0 1.5px var(--line),0 8px 24px #0000000d;padding:8px 14px}
-  .tabs{display:flex;gap:4px;margin-bottom:4px}
-  .tabs button{border:0;background:none;font:700 13px inherit;font-family:inherit;color:var(--ink2);padding:3px 12px;border-radius:99px;cursor:pointer}
-  .tabs button.on{background:#e3f2f0;color:var(--teal)}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+  .tabs button{min-width:44px;min-height:44px;border:1px solid transparent;background:none;font:400 13px/1.4 var(--sans);letter-spacing:2px;color:var(--ink2);padding:0 10px;border-radius:99px;white-space:nowrap;cursor:pointer}
+  .tabs button.on{background:var(--pink-light);color:var(--pink-deep)}
   .row{display:flex;gap:4px;overflow-x:auto}
-  .card{flex:none;width:76px;text-align:center;border:2px solid transparent;border-radius:12px;padding:3px 0;cursor:pointer;background:none;font-family:inherit;color:var(--ink)}
+  .card{flex:none;width:76px;min-height:44px;text-align:center;border:1px solid transparent;border-radius:12px;padding:3px 0;cursor:pointer;background:none;font:400 12px/1.5 var(--serif);letter-spacing:.3px;color:var(--ink)}
   .card img{height:46px;width:50px;object-fit:contain;display:block;margin:0 auto;pointer-events:none}
-  .card span{font-size:13px;font-weight:700}
-  .card.on{border-color:var(--coral);background:#fff6f7}
-  .acts{display:flex;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:6px}
-  .acts .cnt{margin:0 auto;color:var(--ink2);font-size:14px}
-  .acts .cnt b{font-size:22px;color:var(--ink);margin:0 2px}
-  .pill{border-radius:99px;padding:8px 18px;font:700 15px inherit;font-family:inherit;cursor:pointer}
-  .pill.ghostb{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-  .pill.main{background:var(--coral);border:0;color:#fff;box-shadow:0 3px 0 #b23f56}
-  .pill.main:disabled{opacity:.4;box-shadow:none;cursor:default}
+  .card.on{border-color:var(--pink-deep);background:#fff6f7}
+  .acts{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+  .acts .cnt{margin:0 auto;color:var(--ink2);font:300 13px/1.4 var(--sans);white-space:nowrap}
+  .acts .cnt b{font:400 22px/1 var(--eng);color:var(--river-deep);margin:0 2px}
+  .pill{min-height:44px;border-radius:99px;padding:8px 18px;font:400 14px/1.4 var(--sans);cursor:pointer}
+  .acts .pill{white-space:nowrap}
+  .pill.ghostb{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .pill.main{background:var(--pink-deep);border:1px solid var(--pink-deep);color:#fff}
+  .pill.main:disabled{opacity:.4;cursor:default}
   #toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#5a4a3f;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;display:none;z-index:999}
   .falling{transition:transform .7s cubic-bezier(.5,0,.9,.4),opacity .7s}
 
@@ -130,9 +141,9 @@
   .env-hit{background:none;border:0;border-radius:5px;cursor:pointer;z-index:7}
   .env-hit:focus-visible{outline:2px solid #76533c;outline-offset:5px}
   .cstage.is-playing .env-hit{visibility:hidden}
-  .env-caption{position:absolute;left:5%;right:5%;bottom:8%;text-align:center;color:#76533c;z-index:6;pointer-events:none}
-  .env-caption .to{font-size:clamp(15px,3.8vw,21px);font-weight:700}
-  .env-caption .tap{margin-top:6px;font-size:14px;color:#796354}
+  .env-caption{position:absolute;left:5%;right:5%;bottom:8%;text-align:center;color:var(--river-deep);z-index:6;pointer-events:none}
+  .env-caption .to{font:600 clamp(15px,3.8vw,21px)/1.4 var(--serif);letter-spacing:1.5px;overflow-wrap:anywhere}
+  .env-caption .tap{margin-top:6px;font:300 14px/1.5 var(--sans);color:var(--ink2)}
   .cstage.is-playing .env-caption{opacity:0;transition:opacity .2s}
   .bq-window{position:absolute;inset:0 0 23%;overflow:hidden;z-index:2;pointer-events:none}
   .bqrise{position:absolute;left:50%;top:67%;width:68%;transform-origin:50% var(--knot-y,50%);opacity:0}
@@ -155,36 +166,37 @@
     .cstage .card-scene{display:none}
     .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
   }
-  .cform h2{font-size:22px;margin-bottom:4px}
-  .cform p.lead{color:var(--ink2);font-size:14px;margin-bottom:10px}
-  .cform label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin:10px 0 4px}
-  .cform input,.cform textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:15px inherit;font-family:inherit;color:var(--ink);background:#fff;resize:none}
+  .cform h2{font:600 22px/1.45 var(--serif);letter-spacing:2px;color:var(--river-deep);margin-bottom:4px}
+  .cform p.lead{color:var(--ink2);font:300 14px/1.6 var(--sans);margin-bottom:10px}
+  .cform label{display:flex;justify-content:space-between;font:400 13px/1.5 var(--sans);color:var(--ink2);margin:10px 0 4px}
+  .cform input,.cform textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:400 16px/1.45 var(--sans);color:var(--ink);background:#fff;resize:none}
   .cform textarea{height:76px}
   .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
   .cstage.done + .cform .cbuy{display:block}
   .cbuy-group + .cbuy-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-  .cbuy h3{font-size:15px;margin-bottom:6px}
+  .cbuy h3{font:600 15px/1.5 var(--serif);letter-spacing:1px;color:var(--river-deep);margin-bottom:6px}
   .cbuy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .cbuy .pill{min-width:0;min-height:44px;padding:8px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2}
-  .cbuy .cbuy-price{background:#f7dce2;border-color:#e3b7bf;color:#a83e55;font-size:20px}
+  .cbuy .pill{min-width:0;min-height:44px;padding:8px;font:400 14px/1.2 var(--sans)}
+  .cbuy .cbuy-price{background:var(--pink-light);border-color:var(--line);color:var(--pink-deep);font-size:20px}
   .cbuy .pill:hover{filter:brightness(.97)}
-  .cbuy .pill:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-  .cbuy-note,.cbuy-status{font-size:13px;color:var(--ink)}
+  .cbuy .pill:focus-visible{outline:2px solid var(--river-deep);outline-offset:2px}
+  .cbuy-note,.cbuy-status{font:400 13px/1.5 var(--sans);color:var(--ink2)}
   .cbuy-note,.cbuy-status:not(:empty){margin-top:6px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="tag">川花｜#插一束花</div>
+    <p class="brand-eyebrow" lang="en">Riverflower</p>
+    <h1 class="tag">川花<span class="tag-separator">｜</span>#插一束花</h1>
+    <p id="hint">選一朵花，從花瓶口往上拖一筆，花就沿著那條線長出來</p>
   </header>
   <div id="stage">
     <div id="flowers"></div>
     <img id="vase" alt="" draggable="false">
     <div id="label"></div>
     <div id="bubble"><button data-a="front">往前</button><button data-a="back">往後</button><button data-a="remove">拔掉</button></div>
-    <div id="hint">選一朵花，從花瓶口往上拖一筆，花就沿著那條線長出來</div>
   </div>
   <div class="tray">
     <div class="tabs" id="tabs"></div>
@@ -499,7 +511,7 @@
     ctx.drawImage(bunting, (W - flagW) / 2, 30, flagW, flagW * flagRatio);
     // 大字
     ctx.font = CARD_TITLE_FONT; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#4A5F78"; ctx.textAlign = "left";
+    ctx.fillStyle = "#4A5A7C"; ctx.textAlign = "left";
     const chars = [...CARD_TITLE], gap = 8, widths = chars.map(ch => ctx.measureText(ch).width);
     let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
     chars.forEach((ch, i) => { ctx.fillText(ch, x, 255); x += widths[i] + gap; });
@@ -512,12 +524,12 @@
     drawBouquet(ctx, { x: 150, y: 330, w: 780, h: 620 });
     // 字
     const to = $("cTo").value.trim(), msg = $("cMsg").value.trim(), from = $("cFrom").value.trim();
-    ctx.fillStyle = "#5a4a3f"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#4A4844"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     let y = 1035;
-    if (to) { ctx.font = "700 46px " + FONT; ctx.fillText("給 " + to + "：", 110, y); y += 70; }
-    if (msg) { ctx.font = "400 40px " + FONT; ctx.fillStyle = "#6b5a4c"; wrap(ctx, msg, 860).slice(0, 3).forEach(l => { ctx.fillText(l, 110, y); y += 58; }); }
-    if (from) { ctx.font = "400 38px " + FONT; ctx.fillStyle = "#8a7868"; ctx.textAlign = "right"; ctx.fillText("—— " + from, W - 110, Math.max(y + 10, 1250)); }
-    ctx.font = "400 26px " + FONT; ctx.fillStyle = "#b3a493"; ctx.textAlign = "center"; ctx.fillText("riverflower2025.com", W / 2, H - 52);
+    if (to) { ctx.font = "400 46px " + FONT; ctx.fillText("給 " + to + "：", 110, y); y += 70; }
+    if (msg) { ctx.font = "400 40px " + FONT; wrap(ctx, msg, 860).slice(0, 3).forEach(l => { ctx.fillText(l, 110, y); y += 58; }); }
+    if (from) { ctx.font = "400 38px " + FONT; ctx.fillStyle = "#666259"; ctx.textAlign = "right"; ctx.fillText("—— " + from, W - 110, Math.max(y + 10, 1250)); }
+    ctx.font = "400 26px " + FONT; ctx.fillStyle = "#666259"; ctx.textAlign = "center"; ctx.fillText("riverflower2025.com", W / 2, H - 52);
     $("finalCard").src = c.toDataURL("image/png");
     return true;
   }
