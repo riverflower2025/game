@@ -174,8 +174,8 @@
   .wrap-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:300px;margin-top:4px}
   .wrap-options[hidden]{display:none}
   .wrap-options .card{width:auto;min-width:0;padding:3px 2px}
-  .wrap-thumb{display:grid;place-items:center;width:50px;max-width:100%;height:46px;margin:0 auto}
-  .wrap-thumb img{grid-area:1/1;max-width:100%}
+  .wrap-thumb{position:relative;display:block;width:50px;max-width:100%;height:46px;margin:0 auto}
+  .wrap-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   .cform h2{font:600 22px/1.45 var(--serif);letter-spacing:2px;color:var(--river-deep);margin-bottom:4px}
   .cform p.lead{color:var(--ink2);font:300 14px/1.6 var(--sans);margin-bottom:10px}
   .cform label{display:flex;justify-content:space-between;font:400 13px/1.5 var(--sans);color:var(--ink2);margin:10px 0 4px}
@@ -539,32 +539,107 @@
     ctx.drawImage(bow, cx - bowW * knotX, cy - bowH * knotY, bowW, bowH);
     return cy;
   }
+  const flowerOutlines = new WeakMap();
+  function flowerOutline(image) {
+    if (flowerOutlines.has(image)) return flowerOutlines.get(image);
+    const sample = document.createElement("canvas");
+    const h = sample.height = 96;
+    const w = sample.width = Math.max(1, Math.round(h * image.naturalWidth / image.naturalHeight));
+    const ctx = sample.getContext("2d");
+    let points = [];
+    try {
+      ctx.drawImage(image, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h).data;
+      // 每列只取有圖的左右邊緣，旋轉後仍能量到實際的花頭與葉片。
+      for (let y = 0; y < h; y++) {
+        let left = w, right = -1;
+        for (let x = 0; x < w; x++) {
+          if (pixels[(y * w + x) * 4 + 3] < 48) continue;
+          left = Math.min(left, x);
+          right = x;
+        }
+        if (right >= left) points.push([left / w - .5, y / h], [(right + 1) / w - .5, (y + 1) / h]);
+      }
+    } catch (error) {
+      if (error.name !== "SecurityError") throw error;
+    }
+    if (!points.length) points = [[-.5, 0], [.5, 0], [-.5, 1], [.5, 1]];
+    flowerOutlines.set(image, points);
+    return points;
+  }
+  function drawWrappedBouquet(ctx, box) {
+    const [back, front] = wrapArt.get(wrapKey);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity;
+    const heads = cardFlowers.map(f => {
+      const image = f.el.querySelector("img"), h = imgHOf(f), w = h * natRatio(f);
+      const angle = f.ang * Math.PI / 180, sin = Math.sin(angle), cos = Math.cos(angle);
+      const project = (x, y) => [f.off + x * cos - y * sin, x * sin + y * cos];
+      const outline = flowerOutline(image).map(([x, y]) => project(x * w, y * h - f.len));
+      for (const [x, y] of outline) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y);
+      }
+      return { image, h, w, angle, x: f.off, y: -f.len, stem: project(0, -f.len + .9 * h), outline };
+    });
+    // 包裝圖上開口約從 x=35 到 x=485。前緣往右下斜，束口在 (263, 654)。
+    const center = (minX + maxX) / 2;
+    const unit = (maxX - minX) * .92 / 450;
+    const left = center - 260 * unit;
+    const knotX = left + 263 * unit;
+    const gap = clamp(unit * 12, 2, 9);
+    let top = -Infinity;
+    for (const head of heads) {
+      for (const [x, y] of head.outline) {
+        const rimY = 74 + .16 * clamp((x - left) / unit - 35, 0, 450);
+        top = Math.max(top, y + gap - rimY * unit);
+      }
+    }
+    const w = front.naturalWidth * unit, h = front.naturalHeight * unit;
+    const x0 = Math.min(minX, left), x1 = Math.max(maxX, left + w);
+    const y0 = Math.min(minY, top), y1 = top + h;
+    const s = Math.min(box.w / (x1 - x0), box.h / (y1 - y0));
+    const ox = box.x + (box.w - (x0 + x1) * s) / 2;
+    const oy = box.y + (box.h - (y0 + y1) * s) / 2;
+    const knotY = top + 654 * unit;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(s, s);
+    ctx.drawImage(back, left, top, w, h);
+    ctx.strokeStyle = "#7c9a5a";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    for (const { stem: [x, y] } of heads) {
+      const entryX = knotX + clamp((x - knotX) * .45, -120 * unit, 120 * unit);
+      const entryY = Math.max(y, top + 185 * unit);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(entryX, y + (entryY - y) * .45, entryX, entryY);
+      ctx.lineTo(knotX, knotY);
+      ctx.stroke();
+    }
+    for (const head of heads) {
+      ctx.save();
+      ctx.translate(head.x, 0);
+      ctx.rotate(head.angle);
+      ctx.drawImage(head.image, -head.w / 2, head.y, head.w, head.h);
+      ctx.restore();
+    }
+    ctx.drawImage(front, left, top, w, h);
+    ctx.restore();
+    return oy + knotY * s;
+  }
   function drawDelivery(ctx, box) {
     if (sendStyle === "bow") return drawBouquet(ctx, box);
-    const b = bounds();
-    let back, front, w, h, top;
-    if (sendStyle === "vase") {
-      front = cardVase;
-      h = cardGeo.vaseHeight;
-      w = h * front.naturalWidth / front.naturalHeight;
-      // 保留插花時的瓶口和花莖起點距離。花瓶最後畫，順序也跟插花時一樣。
-      top = cardGeo.vaseTop - cardGeo.baseY;
-    } else {
-      [back, front] = wrapArt.get(wrapKey);
-      const longest = Math.max(...cardFlowers.map(f => f.len));
-      const outerStem = Math.max(...cardFlowers.map(f => Math.abs(f.off)));
-      // 前片在花莖收束的高度左右各蓋住 110 像素。
-      w = Math.max(clamp(longest * .72, 144, 245), (outerStem + 6) * front.naturalWidth / 110);
-      h = w * front.naturalHeight / front.naturalWidth;
-      top = -h * 245 / 520;
-    }
+    if (sendStyle === "wrap") return drawWrappedBouquet(ctx, box);
+    const b = bounds(), front = cardVase;
+    const h = cardGeo.vaseHeight, w = h * front.naturalWidth / front.naturalHeight;
+    // 保留插花時的瓶口和花莖起點距離。花瓶最後畫，順序也跟插花時一樣。
+    const top = cardGeo.vaseTop - cardGeo.baseY;
     const minX = Math.min(b.minX, -w / 2), maxX = Math.max(b.maxX, w / 2);
     const minY = Math.min(b.minY, top), maxY = Math.max(b.maxY, top + h);
     const s = Math.min(box.w / (maxX - minX), box.h / (maxY - minY));
     const ox = box.x + box.w / 2 - (minX + maxX) / 2 * s;
     const baseY = box.y + box.h / 2 - (minY + maxY) / 2 * s;
     const left = ox - w * s / 2, y = baseY + top * s;
-    if (back) ctx.drawImage(back, left, y, w * s, h * s);
     drawFlowers(ctx, s, ox, baseY);
     ctx.drawImage(front, left, y, w * s, h * s);
     return baseY;
