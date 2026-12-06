@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>插一束花送朋友｜線上插花小遊戲｜川花</title>
+<title>聊贈一枝春｜線上插花小遊戲｜川花</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&amp;family=Noto+Sans+TC:wght@300;400;500&amp;family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
@@ -189,22 +189,22 @@
 <div id="app">
   <header>
     <p class="brand-eyebrow" lang="en">Riverflower</p>
-    <h1 class="tag">川花<span class="tag-separator">｜</span>#插一束花</h1>
-    <p id="hint">選一朵花，從花瓶口往上拖一筆，花就沿著那條線長出來</p>
+    <h1 class="tag">川花<span class="tag-separator">｜</span>聊贈一枝春</h1>
+    <p id="hint">挑一枝花，從瓶口往上輕輕一畫，它就順著那一筆長出來。</p>
   </header>
   <div id="stage">
     <div id="flowers"></div>
     <img id="vase" alt="" draggable="false">
     <div id="label"></div>
-    <div id="bubble"><button data-a="front">往前</button><button data-a="back">往後</button><button data-a="remove">拔掉</button></div>
+    <div id="bubble"><button data-a="front">移到前面</button><button data-a="back">移到後面</button><button data-a="remove">取下</button></div>
   </div>
   <div class="tray">
     <div class="tabs" id="tabs"></div>
     <div class="row" id="row"></div>
     <div class="acts">
-      <button class="pill ghostb" id="undo">拔掉一枝</button>
-      <span class="cnt">插了<b id="count">0</b>枝</span>
-      <button class="pill main" id="done" disabled>插好了！</button>
+      <button class="pill ghostb" id="undo">取下一枝</button>
+      <span class="cnt">瓶裡 <b id="count">0</b> 枝</span>
+      <button class="pill main" id="done" disabled>就這一束</button>
     </div>
   </div>
 </div>
@@ -222,34 +222,34 @@
           <img class="env-piece env-front" src="img/card/env-front.png" alt="">
           <img class="env-seal" src="img/card/seal.png" alt="">
           <img class="env-fallback" id="envStill" src="img/card/env-closed-full.png" alt="">
-          <button class="env-hit" id="env" type="button" aria-label="打開信封"></button>
+          <button class="env-hit" id="env" type="button" aria-label="拆開信封"></button>
         </div>
         <div class="bq-window"><img class="bqrise" id="bqrise" alt=""></div>
         <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.28s;--lift:-384%;--sway:15%" alt="">
         <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:1.51s;--lift:-333%;--sway:-18%" alt="">
         <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:1.74s;--lift:-256%;--sway:-14%" alt="">
-        <div class="env-caption"><div class="to" id="envTo">給 你</div><div class="tap">輕點信封，打開它</div></div>
+        <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">輕輕拆開</div></div>
       </div>
       <img class="final" id="finalCard" alt="做好的卡片">
     </div>
     <div class="cform">
-      <h2>寫幾句話給他</h2>
-      <p class="lead">卡片做好，可以存到手機，傳給收到花的人。</p>
-      <label for="cTo">寫給誰 <span id="cToN">0／12</span></label>
+      <h2>寫幾句話，夾在花裡</h2>
+      <p class="lead">寫好了，存進手機，傳給想念的人。</p>
+      <label for="cTo">寫給 <span id="cToN">0／12</span></label>
       <input id="cTo" maxlength="12" placeholder="例如：媽媽">
       <label for="cMsg">想說的話 <span id="cMsgN">0／40</span></label>
-      <textarea id="cMsg" maxlength="40" placeholder="例如：謝謝妳一直在。"></textarea>
-      <label for="cFrom">署名（可以不寫） <span id="cFromN">0／8</span></label>
+      <textarea id="cMsg" maxlength="40" placeholder="例如：花開了，想到你。"></textarea>
+      <label for="cFrom">落款（可以不寫） <span id="cFromN">0／8</span></label>
       <input id="cFrom" maxlength="8" placeholder="例如：小晴">
       <div class="cbtns">
-        <button class="pill main" id="cPlay">▶ 看一次動畫</button>
-        <button class="pill ghostb" id="cSave">⤓ 存成卡片圖</button>
-        <button class="pill ghostb" id="cShare" hidden>傳給朋友</button>
-        <button class="pill ghostb" id="cBack">← 回去改花</button>
+        <button class="pill main" id="cPlay">▶ 再看一次花開</button>
+        <button class="pill ghostb" id="cSave">⤓ 存下這張卡</button>
+        <button class="pill ghostb" id="cShare" hidden>傳給他</button>
+        <button class="pill ghostb" id="cBack">← 回去再插</button>
       </div>
       <div class="cbuy">
         <section class="cbuy-group">
-          <h3>寄給朋友</h3>
+          <h3>寄給遠方的人</h3>
           <div class="cbuy-grid">
             <button class="pill ghostb" type="button">用 LINE 寄出</button>
             <button class="pill ghostb" type="button">用 Gmail 寄出</button>
@@ -257,12 +257,12 @@
           <p class="cbuy-status" role="status"></p>
         </section>
         <section class="cbuy-group">
-          <h3>想送真的花嗎？</h3>
+          <h3>想送一束真的花？</h3>
           <div class="cbuy-grid">
             <button class="pill ghostb cbuy-price" type="button">$799</button>
             <button class="pill ghostb cbuy-price" type="button">$1200</button>
           </div>
-          <p class="cbuy-note">川花花藝師手綁花束</p>
+          <p class="cbuy-note">川花花藝師親手綁的花束</p>
           <p class="cbuy-status" role="status"></p>
         </section>
       </div>
@@ -492,7 +492,7 @@
     return cy;
   }
   const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
-  const CARD_TITLE = "送你一束花";
+  const CARD_TITLE = "送你一枝春";
   const CARD_TITLE_FONT = '600 92px "Noto Serif TC","PMingLiU","MingLiU",serif';
   function wrap(ctx, text, maxW) {
     const lines = []; let line = "";
@@ -544,7 +544,7 @@
   let cardTimer = 0, cardReplayTimer = 0, cardFinishTimer = 0;
   function onCardInput() {
     [["cTo", 12], ["cMsg", 40], ["cFrom", 8]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; });
-    $("envTo").textContent = "給 " + ($("cTo").value.trim() || "你");
+    $("envTo").textContent = "寄給" + ($("cTo").value.trim() || "你");
     clearTimeout(cardTimer); cardTimer = setTimeout(renderCard, 150);
   }
   ["cTo", "cMsg", "cFrom"].forEach(id => $(id).addEventListener("input", onCardInput));
@@ -583,7 +583,7 @@
     const bouquet = flowers.slice();
     try {
       const [artReady, motionReady] = await Promise.all([cardArtReady, motionArtReady]);
-      if (!artReady) { toast("卡片插圖讀不到"); return; }
+      if (!artReady) { toast("花的圖還沒到，等一下再試"); return; }
       await Promise.all(bouquet.map(f => f.el.querySelector("img").decode()));
       if (document.fonts) await document.fonts.load(CARD_TITLE_FONT, CARD_TITLE).catch(() => {});
       cardFlowers = bouquet;
@@ -600,7 +600,7 @@
       const probe = new File([new Blob()], "x.png", { type: "image/png" });
       $("cShare").hidden = !!window.claude || !(navigator.canShare && navigator.canShare({ files: [probe] }));
     } catch {
-      toast("卡片做不出來，請再試一次");
+      toast("卡片沒做成，再試一次");
     } finally {
       openingCard = false;
     }
@@ -619,22 +619,22 @@
   $("cSave").onclick = () => {
     if (!renderCard()) return;
     $("cardCanvas").toBlob(b => {
-      if (!b) { toast("卡片存不下來，請再試一次"); return; }
+      if (!b) { toast("存不下來，再試一次"); return; }
       if (claudeDL) {
-        claudeDL.save({ filename: "川花花束卡.png", data: b })
-          .then(() => toast("卡片存好了"))
-          .catch(e => toast(e && e.code === "declined" ? "沒有存下來" : "這裡存不了，請長按左邊的卡片圖存起來"));
+        claudeDL.save({ filename: "川花_一枝春.png", data: b })
+          .then(() => toast("存好了"))
+          .catch(e => toast(e && e.code === "declined" ? "這次沒存" : "這裡存不了，請長按卡片圖存起來"));
         return;
       }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花花束卡.png";
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("卡片存好了");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_一枝春.png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("存好了");
     }, "image/png");
   };
   $("cShare").onclick = () => {
     if (!renderCard()) return;
     $("cardCanvas").toBlob(b => {
       if (!b) return;
-      const file = new File([b], "川花花束卡.png", { type: "image/png" });
+      const file = new File([b], "川花_一枝春.png", { type: "image/png" });
       navigator.share({ files: [file] }).catch(() => {});
     }, "image/png");
   };
@@ -658,7 +658,7 @@
     clearTimeout(statusTimer);
     if (activeStatus && activeStatus !== status) activeStatus.textContent = "";
     activeStatus = status;
-    status.textContent = "這個功能快好了，敬請期待";
+    status.textContent = "花期快到了，再等等";
     statusTimer = setTimeout(() => { status.textContent = ""; }, 2000);
   });
 })();
