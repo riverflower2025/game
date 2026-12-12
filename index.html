@@ -34,17 +34,13 @@
   .menu.open{display:block}
   .menu button{display:block;width:140px;border:0;background:none;padding:8px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
   .menu button:hover{background:#fbf3f4}
-  #stage{position:relative;flex:1;touch-action:none;overflow:hidden;cursor:crosshair;background:#fff3e3 url(img/bg_studio.jpg) no-repeat center bottom/cover}
+  #stage{position:relative;flex:1;touch-action:none;overflow:hidden;cursor:crosshair;background:#fff3e3 url(img/bg_room.jpg) no-repeat center bottom/cover}
   #flowers{position:absolute;inset:0}
   .fl{position:absolute;width:0;height:0;pointer-events:none}
-  .fl *{pointer-events:none}
-  .fl .flimg{pointer-events:auto}
-  .rot{position:absolute;bottom:0;transform-origin:50% 100%}
-  .sway{position:absolute;inset:0;transform-origin:50% 100%}
+  .rot,.sway{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
   .sway.on{animation:sway var(--d,4s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
   @keyframes sway{from{transform:rotate(calc(var(--a,1.4deg) * -1))}to{transform:rotate(var(--a,1.4deg))}}
-  .stem{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:#7c9a5a}
-  .flimg{position:absolute;top:0;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;-webkit-user-drag:none}
+  .flimg{position:absolute;display:block}
   .fl.ghost{opacity:.55}
   .fl.sel .flimg{filter:drop-shadow(0 0 4px #d9566e) drop-shadow(0 0 1px #d9566e)}
   #vase,#vaseBack{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;z-index:900}
@@ -57,6 +53,7 @@
   .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
   .tabs button{min-width:44px;min-height:44px;border:1px solid transparent;background:none;font:400 13px/1.4 var(--sans);letter-spacing:2px;color:var(--ink2);padding:0 10px;border-radius:99px;white-space:nowrap;cursor:pointer}
   .tabs button.on{background:var(--pink-light);color:var(--pink-deep)}
+  @media (max-width:430px){.tabs{gap:2px;justify-content:space-between}.tabs button{padding:0 8px;letter-spacing:1px}}
   .row{display:flex;gap:4px;overflow-x:auto}
   .card{flex:none;width:76px;min-height:44px;text-align:center;border:1px solid transparent;border-radius:12px;padding:3px 0;cursor:pointer;background:none;font:400 12px/1.5 var(--serif);letter-spacing:.3px;color:var(--ink)}
   .card img{height:46px;width:50px;object-fit:contain;display:block;margin:0 auto;pointer-events:none}
@@ -161,6 +158,36 @@
     .cstage .card-scene,.cstage canvas.anim{display:none}
     .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
   }
+  .snd{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--pink-deep);cursor:pointer}
+  .snd svg{width:22px;height:22px;display:block}
+  .snd .off{display:none}
+  .snd[aria-pressed="false"]{color:var(--ink2)}
+  .snd[aria-pressed="false"] .on{display:none}
+  .snd[aria-pressed="false"] .off{display:inline}
+  .snd:focus-visible,.copts button:focus-visible,.copts input:focus-visible{outline:2px solid var(--river-deep);outline-offset:2px}
+  header .snd{position:absolute;right:14px;top:10px}
+  header #hint{padding-right:52px}
+  .cbar{max-width:980px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center}
+  .cstage.done.live canvas.anim{display:block}
+  .cstage.done.live img.final{visibility:hidden}
+  .copts{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:8px 10px;margin-bottom:16px}
+  .otabs{display:flex;gap:2px;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px;margin-bottom:8px}
+  .otabs button{flex:1;min-width:44px;min-height:44px;border:0;border-radius:99px;background:none;font:400 14px/1.3 var(--sans);letter-spacing:1px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .otabs button.on{background:var(--pink-light);color:var(--pink-deep)}
+  .opane{min-height:92px}
+  .opane[hidden]{display:none}
+  .ochoices{display:flex;gap:6px;overflow-x:auto;padding:2px}
+  .ochoices button{flex:1 0 auto;min-width:62px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:5px 6px;font:400 12px/1.4 var(--sans);color:var(--ink);cursor:pointer;text-align:center}
+  .ochoices button.on{border-color:var(--pink-deep);background:#fff6f7;color:var(--pink-deep)}
+  .ochoices img,.ochoices svg{display:block;width:44px;height:55px;margin:0 auto 3px;border-radius:4px;pointer-events:none}
+  .ochoices img{object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+  .ochoices.words{flex-wrap:wrap}.ochoices.words button{font:600 14px/1.4 var(--serif);min-width:84px}
+  .osize{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .osize span{font:400 13px/1.4 var(--sans);color:var(--ink2);white-space:nowrap}
+  .osize button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font:400 20px/1 var(--sans);color:var(--ink);cursor:pointer}
+  .osize input{flex:1;min-width:0;width:auto;height:44px;padding:0;border:0;background:none;accent-color:var(--pink-deep);cursor:pointer}
+  .osize input:focus{outline-offset:-6px}
+  @media (max-width:760px){.cwrap{padding-top:10px}.cstage{width:min(100%,calc((100dvh - 250px) * .8));min-width:240px;margin:0 auto}}
   .wrap-thumb{position:relative;display:block;width:50px;max-width:100%;height:46px;margin:0 auto}
   .wrap-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   .cform h2{font:600 22px/1.45 var(--serif);letter-spacing:2px;color:var(--river-deep);margin-bottom:4px}
@@ -188,6 +215,7 @@
     <p class="brand-eyebrow" lang="en">Riverflower</p>
     <h1 class="tag">川花<span class="tag-separator">｜</span>插花遊戲</h1>
     <p id="hint">挑一枝花，從瓶口往上輕輕一畫，它就順著那一筆長出來。</p>
+    <button class="snd" type="button" aria-pressed="true" aria-label="關掉聲音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><g class="on"><path d="M15.200 9.200a4 4 0 0 1 0 5.600"/><path d="M17.800 6.800a7.500 7.500 0 0 1 0 10.400"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5"/></svg></button>
   </header>
   <div id="stage">
     <img id="vaseBack" alt="" draggable="false">
@@ -208,6 +236,7 @@
 </div>
 <div id="toast"></div>
 <div class="cardveil" id="cardVeil">
+  <div class="cbar"><button class="pill ghostb" id="cBack" type="button">← 回去再插</button><button class="snd" type="button" aria-pressed="true" aria-label="關掉聲音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><g class="on"><path d="M15.200 9.200a4 4 0 0 1 0 5.600"/><path d="M17.800 6.800a7.500 7.500 0 0 1 0 10.400"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5"/></svg></button></div>
   <div class="cwrap">
     <div class="cpreview">
       <div class="cstage" id="cstage">
@@ -233,6 +262,17 @@
       </div>
     </div>
     <div class="cform">
+      <div class="copts" id="copts">
+        <div class="otabs" id="otabs"><button type="button" class="on" data-o="paper">紙</button><button type="button" data-o="frame">框線</button><button type="button" data-o="flower">花</button><button type="button" data-o="title">大字</button><button type="button" data-o="deco">裝飾</button></div>
+        <div class="opane" data-p="paper"><div class="ochoices" id="oPaper"></div></div>
+        <div class="opane" data-p="frame" hidden><div class="ochoices" id="oFrame"></div></div>
+        <div class="opane" data-p="flower" hidden>
+          <div class="ochoices" id="oPos"></div>
+          <div class="osize"><span>大小</span><button type="button" id="oMinus" aria-label="花小一點">－</button><input type="range" id="oScale" min="50" max="140" step="5" value="100" aria-label="花的大小"><button type="button" id="oPlus" aria-label="花大一點">＋</button></div>
+        </div>
+        <div class="opane" data-p="title" hidden><div class="ochoices words" id="oTitle"></div></div>
+        <div class="opane" data-p="deco" hidden><div class="ochoices words" id="oDeco"></div></div>
+      </div>
       <h2>寫幾句話，夾在花裡</h2>
       <p class="lead">寫好了，存進手機，傳給想念的人。</p>
       <label for="cTo">寫給（最多 12 字） <span id="cToN">0／12</span></label>
@@ -245,7 +285,6 @@
         <button class="pill main" id="cPlay">▶ 再看一次花開</button>
         <button class="pill ghostb" id="cSave">⤓ 存下這張卡</button>
         <button class="pill ghostb" id="cShare" hidden>傳給他</button>
-        <button class="pill ghostb" id="cBack">← 回去再插</button>
       </div>
       <div class="cbuy">
         <section class="cbuy-group">
@@ -270,21 +309,63 @@
 </div>
 <canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
 
-<script src="flowers.js"></script>
-<script src="vases.js"></script>
+<script src="flowers.js?v=1212"></script>
+<script src="vases.js?v=1212"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const stage = $("stage"), layer = $("flowers"), vase = $("vase"), vaseBack = $("vaseBack"), label = $("label"), bubble = $("bubble");
-  let tab = "全部", pick = 0, flowers = [], selected = null, drag = null, raf = 0, uid = 0;
+  let tab = "主花", pick = 0, flowers = [], selected = null, drag = null, raf = 0, uid = 0;
   // 2026-11-29：不要題目、評分、結局、圖鑑。所有花一起放進花盤，想怎麼插就怎麼插。
-  const ALL = FLOWERS;
+  const ALL = FLOWERS, IMG = {};
+  ALL.forEach(f => { const im = IMG[f.img] = new Image(); im.src = f.img; });
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---- 聲音：音樂和插花聲綁同一顆喇叭。瀏覽器規定要碰一下畫面才能出聲，所以第一次碰才開始放 ----
+  // 音樂檔前後各多 0.5 秒，從中間那一圈繞，接起來沒有空隙
+  const snd = { on: true, ctx: null, gain: null, bgm: null, plugs: [], last: -1 };
+  const LOOP_IN = .5, LOOP_LEN = 96 * 60 / 92;
+  try { snd.on = localStorage.getItem("ch_game_sound") !== "off"; } catch {}
+  const sndButtons = [...document.querySelectorAll(".snd")];
+  function showSound() {
+    sndButtons.forEach(b => { b.setAttribute("aria-pressed", snd.on); b.setAttribute("aria-label", snd.on ? "關掉聲音" : "打開聲音"); b.title = snd.on ? "關掉聲音" : "打開聲音"; });
+  }
+  function startSound() {
+    if (!snd.on || document.hidden) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!snd.ctx) {
+      const ctx = snd.ctx = new AC(), load = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)));
+      snd.gain = ctx.createGain(); snd.gain.connect(ctx.destination);
+      [1, 2, 3, 4, 5].forEach(i => load("audio/plug" + i + ".mp3").then(b => snd.plugs.push(b)).catch(() => {}));
+      load("audio/bgm.mp3").then(b => {
+        const src = snd.bgm = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = b; src.loop = true; src.loopStart = LOOP_IN; src.loopEnd = LOOP_IN + LOOP_LEN;
+        g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(.7, ctx.currentTime + 1.5);
+        src.connect(g); g.connect(snd.gain); src.start(0, LOOP_IN);
+      }).catch(() => {});
+    }
+    if (snd.ctx.state !== "running") snd.ctx.resume().catch(() => {});
+  }
+  function plugSound() {
+    if (!snd.on || !snd.ctx || snd.ctx.state !== "running" || !snd.plugs.length) return;
+    let i = Math.floor(Math.random() * snd.plugs.length); if (i === snd.last) i = (i + 1) % snd.plugs.length; snd.last = i;
+    const s = snd.ctx.createBufferSource(), g = snd.ctx.createGain();
+    s.buffer = snd.plugs[i]; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = .8;
+    s.connect(g); g.connect(snd.gain); s.start();
+  }
+  sndButtons.forEach(b => b.onclick = () => {
+    snd.on = !snd.on; showSound();
+    try { localStorage.setItem("ch_game_sound", snd.on ? "on" : "off"); } catch {}
+    if (snd.on) startSound(); else if (snd.ctx) snd.ctx.suspend().catch(() => {});
+  });
+  ["pointerup", "keydown"].forEach(t => window.addEventListener(t, e => { if (!(e.target.closest && e.target.closest(".snd"))) startSound(); }, true));
+  document.addEventListener("visibilitychange", () => { if (!snd.ctx) return; if (document.hidden) snd.ctx.suspend().catch(() => {}); else if (snd.on) startSound(); });
+  showSound();
 
   // ---- 幾何：容器位置、瓶口前緣 ----
   // 2026-12-06 晚：花莖的下端一律在瓶口洞裡、藏在瓶口前緣後面，從洞裡長出來。
   let vaseIdx = 0;
-  const BG = { w: 1440, h: 960, table: 0.712 };
+  const BG = { w: 1536, h: 1024, table: 0.875 };   // table：容器底部站在圖裡桌面的高度
   const edgeAt = (v, t) => {
     const e = v.edge, p = clamp(t, 0, 1) * (e.length - 1), i = Math.min(e.length - 2, Math.floor(p));
     return e[i] + (e[i + 1] - e[i]) * (p - i);
@@ -296,13 +377,14 @@
     [vase, vaseBack].forEach(im => { im.style.height = vaseH + "px"; im.style.width = vaseW + "px"; im.style.bottom = vb + "px"; });
     const top = H - vb - vaseH, left = W / 2 - vaseW / 2;
     const hx0 = left + v.hole[0] * vaseW, hx1 = left + v.hole[1] * vaseW;
-    // 底圖：讓圖裡的木桌剛好在容器底下（桌面在圖的 71% 高）
+    // 底圖：讓圖裡的木桌剛好在容器底下
     const tableY = H - vb, bs = Math.max(W / BG.w, tableY / (BG.h * BG.table), (H + 1) / BG.h);
     const bw = BG.w * bs, bh = BG.h * bs;
     stage.style.backgroundSize = bw + "px " + bh + "px";
     stage.style.backgroundPosition = (W - bw) / 2 + "px " + (tableY - BG.table * bh) + "px";
     return { W, H, v, mx: W / 2, mouthY: top + edgeAt(v, .5) * vaseH, vaseH, vaseW, vaseTop: top,
-      hc: (hx0 + hx1) / 2, hw: (hx1 - hx0) / 2, maxLen: Math.min(H * 0.78, 560) };
+      hc: (hx0 + hx1) / 2, hw: (hx1 - hx0) / 2, size: 165 * k,
+      maxLen: Math.min(top + (edgeAt(v, .5) + v.pad) * vaseH - 8, 560) };
   };
   function setContainer(i) {
     vaseIdx = i;
@@ -320,35 +402,108 @@
     return [G.hc + c * G.hw, G.vaseTop + (edgeAt(v, (c + 1) / 2) + v.pad) * G.vaseH];
   }
 
+  // ---- 一枝花＝花圖＋往下加長的莖，整枝順著同一條弧線彎（2026-12-12 重寫） ----
+  // 花圖的大小固定，拖得長只有莖變長；莖的位置、粗細、顏色都從花圖的莖底端接下去（flowers.js 的 stem）。
+  const rad = Math.PI / 180;
+  // 弧線：從瓶口出來時比較直，越往上越斜；頭尾的連線剛好是手指畫的長度和角度
+  function curve(len, ang, bend) {
+    const N = 40, a = ang * rad, lean = clamp(a * .55, -.5, .5) + bend, pts = [[0, 0]], head = [];
+    let x = 0, y = 0;
+    for (let i = 0; i < N; i++) {
+      const u = (i + .5) / N, h = a - lean + lean * 1.5 * (1 - (1 - u) * (1 - u));
+      x += Math.sin(h); y -= Math.cos(h); pts.push([x, y]); head.push(h);
+    }
+    const turn = a - Math.atan2(x, -y), k = len / Math.hypot(x, y), c = Math.cos(turn) * k, s = Math.sin(turn) * k;
+    const P = pts.map(([X, Y]) => [X * c - Y * s, X * s + Y * c]), H = head.map(h => h + turn), total = N * k;
+    return { total, at(d) {                        // d：沿著弧線走多遠 → [x, y, 方向]
+      const q = d / k, i = clamp(Math.floor(q), 0, N - 1), r = q - i;
+      const h0 = H[i], h1 = r < .5 ? H[Math.max(0, i - 1)] : H[Math.min(N - 1, i + 1)], m = Math.abs(r - .5);
+      return [P[i][0] + (P[i + 1][0] - P[i][0]) * r, P[i][1] + (P[i + 1][1] - P[i][1]) * r, h0 + (h1 - h0) * clamp(m, 0, .5)];
+    } };
+  }
+  // 把一枝花畫成一張小圖；原點（ox, oy）＝莖的下端。sc：畫多細（螢幕密度或卡片放大倍數）
+  function paintFlower(f, sc, cv) {
+    const im = f.image, [bx, by, bw, slope, color] = f.stem, r = im.naturalWidth / im.naturalHeight || .67;
+    const C = curve(f.len, f.ang, f.bend), full = C.total / by, ih = f.blade ? full : Math.min(f.ih, full);
+    const iw = r * (f.blade ? Math.sqrt(ih * Math.min(ih, f.ih)) : ih);
+    const join = C.total - ih * by;                // 花圖的莖底端在弧線上的位置
+    const X0 = -bx * iw, X1 = (1 - bx) * iw;
+    let a = 0, b = 0, t = 0, d = 6;
+    for (let i = 0; i <= 24; i++) {
+      const s = join + (C.total - join) * i / 24, [x, y, h] = C.at(s);
+      [X0, X1].forEach(o => { const px = x + o * Math.cos(h), py = y + o * Math.sin(h); a = Math.min(a, px); b = Math.max(b, px); t = Math.min(t, py); d = Math.max(d, py); });
+      a = Math.min(a, x - 8); b = Math.max(b, x + 8);
+    }
+    for (let i = 0; i <= 12; i++) { const x = C.at(join * i / 12)[0]; a = Math.min(a, x - 14); b = Math.max(b, x + 14); }
+    a -= 4; b += 4; t -= 4; d += 4;
+    cv.width = Math.ceil((b - a) * sc); cv.height = Math.ceil((d - t) * sc);
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(sc, 0, 0, sc, -a * sc, -t * sc);
+    ctx.imageSmoothingQuality = "high";
+    // 加長的莖：順著花圖原本的斜度接出去，再慢慢回到弧線上；越下面稍微粗一點點
+    if (join > 1) {
+      const w = Math.max(2.2, bw * ih), top = join + Math.min(ih * .02, 5), L = [], R = [], n = Math.max(8, Math.ceil(top / 5));
+      for (let i = 0; i <= n; i++) {
+        const s = top * i / n, [x, y, h] = C.at(s), dn = join - s, off = slope * dn * Math.exp(-Math.max(0, dn) / (ih * .12));
+        const hw = w / 2 * (1 + .18 * clamp(dn / 220, 0, 1)), cs = Math.cos(h), sn = Math.sin(h);
+        L.push([x + (off - hw) * cs, y + (off - hw) * sn]); R.push([x + (off + hw) * cs, y + (off + hw) * sn]);
+      }
+      ctx.beginPath(); L.concat(R.reverse()).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+    // 花圖切成一條一條，順著弧線排
+    const n = Math.max(1, Math.ceil(ih / 3)), nh = im.naturalHeight, nw = im.naturalWidth;
+    for (let i = n - 1; i >= 0; i--) {
+      const v0 = i / n, v1 = (i + 1) / n, s = join + (by - v1) * ih, [x, y, h] = C.at(s);
+      const over = i < n - 1 ? 1 : 0, sh = (v1 - v0) * ih;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+      ctx.drawImage(im, 0, v0 * nh, nw, Math.min(nh - v0 * nh, (v1 - v0) * nh * (1 + over * .35)), X0, -sh, iw, sh * (1 + over * .35));
+      ctx.restore();
+    }
+    return { cv, ox: a, oy: t, w: b - a, h: d - t };
+  }
+
   // ---- 建一朵花的元素 ----
   function makeEl(f) {
     const el = document.createElement("div"); el.className = "fl";
-    el.innerHTML = '<div class="rot"><div class="sway"><div class="stem"></div><img class="flimg" alt="" draggable="false"></div></div>';
-    el.querySelector("img").src = f.img;
+    el.innerHTML = '<div class="rot"><div class="sway"><canvas class="flimg"></canvas></div></div>';
+    f.cv = el.querySelector("canvas"); f.image = IMG[f.img];
+    f.bend = (Math.random() < .5 ? -1 : 1) * (.05 + Math.random() * .09);   // 每枝天生彎一點點，不會像直棍子
     f.el = el; return el;
   }
   function place(f) {
-    const [x, y] = pivot(f.cr);
-    f.px = x - G.mx; f.py = y - G.vaseTop;            // 相對容器上緣正中間（卡片照這個畫）
     f.ang = clamp(f.ar, -G.v.maxAng, G.v.maxAng);
-    f.ih = clamp(f.len * 0.7, 80, Math.min(260, G.W * 0.34));
-    const el = f.el, w = f.ih * 0.7;
-    el.style.left = x + "px"; el.style.top = y + "px";
-    const rot = el.firstChild; rot.style.width = w + "px"; rot.style.left = (-w / 2) + "px"; rot.style.height = f.len + "px";
-    rot.style.transform = "rotate(" + f.ang + "deg)";
-    el.querySelector("img").style.height = f.ih + "px";
-    el.querySelector(".stem").style.height = Math.max(0, f.len - f.ih * 0.9) + "px";
+    // 往哪邊斜，莖就靠哪邊的瓶口
+    const [x, y] = pivot(f.cr * .5 + f.ang / G.v.maxAng * G.v.spread * .75);
+    f.px = x - G.mx; f.py = y - G.vaseTop;            // 相對容器上緣正中間（卡片照這個畫）
+    f.ih = G.size * f.size;
+    f.el.style.left = x + "px"; f.el.style.top = y + "px";
+    f.card = null;
+    if (!f.image.naturalWidth) { f.image.onload = () => place(f); return; }
+    const p = f.paint = paintFlower(f, Math.min(2, window.devicePixelRatio || 1) , f.cv);
+    f.cv.style.cssText = "left:" + p.ox + "px;top:" + p.oy + "px;width:" + p.w + "px;height:" + p.h + "px";
+  }
+  // 點在哪一枝花上（只算有畫到的地方，透明的不算）
+  function hitFlower(px, py) {
+    for (let i = flowers.length - 1; i >= 0; i--) {
+      const f = flowers[i], p = f.paint; if (!p) continue;
+      const k = p.cv.width / p.w, x = (px - G.mx - f.px - p.ox) * k, y = (py - G.vaseTop - f.py - p.oy) * k, q = 5 * k;
+      if (x < -q || y < -q || x > p.cv.width + q || y > p.cv.height + q) continue;
+      const d = p.cv.getContext("2d").getImageData(Math.round(x - q), Math.round(y - q), Math.ceil(q * 2), Math.ceil(q * 2)).data;
+      for (let j = 3; j < d.length; j += 4) if (d[j] > 90) return f;
+    }
+    return null;
   }
 
   // ---- 花盤、容器 ----
   function renderTheme() {
-    const cats = ["全部", "主花", "配花", "葉材", "花瓶"];
+    const cats = ["主花", "配花", "葉材", "花瓶", "花束"];
     $("tabs").innerHTML = cats.map(c => '<button class="' + (c === tab ? "on" : "") + '" data-c="' + c + '">' + c + "</button>").join("");
-    if (tab === "花瓶") {
-      $("row").innerHTML = VASES.map((v, i) => '<button class="card' + (i === vaseIdx ? " on" : "") + '" data-v="' + i + '"><span class="wrap-thumb"><img src="' + v.back + '" alt=""><img src="' + v.front + '" alt=""></span><span>' + v.name + "</span></button>").join("");
+    if (tab === "花瓶" || tab === "花束") {
+      $("row").innerHTML = VASES.map((v, i) => v.kind !== tab ? "" : '<button class="card' + (i === vaseIdx ? " on" : "") + '" data-v="' + i + '"><span class="wrap-thumb"><img src="' + v.back + '" alt=""><img src="' + v.front + '" alt=""></span><span>' + v.name + "</span></button>").join("");
       return;
     }
-    const list = ALL.map((f, i) => [f, i]).filter(([f]) => tab === "全部" || f.cat === tab);
+    const list = ALL.map((f, i) => [f, i]).filter(([f]) => f.cat === tab);
     if (!list.some(([, i]) => i === pick)) pick = list.length ? list[0][1] : 0;
     $("row").innerHTML = list.map(([f, i]) => '<button class="card' + (i === pick ? " on" : "") + '" data-i="' + i + '"><img src="' + f.img + '" alt=""><span>' + f.name + "</span></button>").join("");
   }
@@ -366,7 +521,7 @@
     const [bx, by] = pivot(cr);
     let dx = x - bx, dy = y - by;
     if (dy > -10) dy = -10;                       // 往下拖就當作最短
-    const len = clamp(Math.hypot(dx, dy), 70, G.maxLen);
+    const len = clamp(Math.hypot(dx, dy), G.size * .6, G.maxLen);
     const ar = clamp(Math.atan2(dx, -dy) * 180 / Math.PI, -80, 80);
     return { cr, len, ar };
   }
@@ -375,12 +530,12 @@
     const r = stage.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
     const nearMouth = Math.abs(px - G.hc) < G.hw + 24 && Math.abs(py - G.mouthY) < Math.max(40, G.vaseH * 0.3);
-    const hit = e.target.closest(".fl");
-    if (hit && !nearMouth && !hit.classList.contains("ghost")) { select(flowers.find(f => f.el === hit)); return; }
+    const hit = nearMouth ? null : hitFlower(px, py);
+    if (hit) { select(hit); return; }
     select(null);
-    drag = { sx: px, sy: py, id: e.pointerId };
+    drag = { sx: px, sy: py, cx: e.clientX, cy: e.clientY, near: nearMouth, id: e.pointerId };
     const src = ALL[pick];
-    drag.f = { img: src.img, name: src.name, cat: src.cat, cr: 0, len: 70, ar: 0 };
+    drag.f = { img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: 0, len: 70, ar: 0 };
     layer.appendChild(makeEl(drag.f)); drag.f.el.classList.add("ghost");
     drag.f.el.style.zIndex = 800;
     stage.setPointerCapture(e.pointerId);
@@ -402,20 +557,22 @@
   stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
   function end(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    const f = drag.f; drag = null; label.style.display = "none";
-    if (f.len < 75) { f.el.remove(); return; }   // 只是點一下就不插
-    f.el.classList.remove("ghost"); f.id = ++uid; flowers.push(f); restack(); grow(f); update();
+    const { f, cx: sx, cy: sy, near } = drag, r = stage.getBoundingClientRect();
+    if (e.type === "pointerup") { Object.assign(f, fromPointer(e.clientX - r.left, e.clientY - r.top)); place(f); }   // 畫很快也要算到最後一點
+    else if (!f.paint) { f.el.remove(); drag = null; label.style.display = "none"; return; }
+    drag = null; label.style.display = "none";
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && near) { f.el.remove(); return; }   // 只是點一下就不插
+    f.el.classList.remove("ghost"); f.id = ++uid; flowers.push(f); restack(); grow(f); plugSound(); update();
     $("hint").style.opacity = 0;
   }
 
   // ---- 長出來（彈一下）＋微風搖 ----
   function grow(f) {
-    const rot = f.el.firstChild, a = "rotate(" + f.ang + "deg)";
-    rot.animate([
-      { transform: a + " scale(.6,0)" },
-      { transform: a + " scale(1.03,1.06)", offset: .6 },
-      { transform: a + " scale(.99,.98)", offset: .82 },
-      { transform: a + " scale(1,1)" }
+    f.el.firstChild.animate([
+      { transform: "scale(.6,0)" },
+      { transform: "scale(1.03,1.06)", offset: .6 },
+      { transform: "scale(.99,.98)", offset: .82 },
+      { transform: "scale(1,1)" }
     ], { duration: 560, easing: "cubic-bezier(.2,.7,.3,1)" });
     const s = f.el.querySelector(".sway");
     s.style.setProperty("--d", (3.2 + Math.random() * 2.6).toFixed(2) + "s");
@@ -431,7 +588,7 @@
     selected = f || null;
     if (!f) { bubble.style.display = "none"; return; }
     f.el.classList.add("sel");
-    const r = f.el.querySelector("img").getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const r = f.cv.getBoundingClientRect(), s = stage.getBoundingClientRect();
     bubble.style.display = "flex";
     bubble.style.left = clamp(r.left - s.left + r.width / 2 - 85, 8, s.width - 180) + "px";
     bubble.style.top = Math.max(8, r.top - s.top - 46) + "px";
@@ -473,16 +630,12 @@
   const reduceCardMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let cardFlowers = [], cardBack = null, cardFront = null, openingCard = false, canShowEnvelope = false;
 
-  const natRatio = f => { const im = f.el.querySelector("img"); return (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.7; };
   // 花和容器的範圍（單位＝插花畫面的 px，原點＝容器上緣正中間）
   function artBounds() {
     let minX = -G.vaseW / 2, maxX = G.vaseW / 2, minY = 0, maxY = G.vaseH;
-    cardFlowers.forEach(f => {
-      const a = f.ang * Math.PI / 180, h = f.ih, w = h * natRatio(f);
-      [[-w / 2, -f.len], [w / 2, -f.len], [-w / 2, -f.len + h], [w / 2, -f.len + h]].forEach(([x, y]) => {
-        const X = f.px + x * Math.cos(a) - y * Math.sin(a), Y = f.py + x * Math.sin(a) + y * Math.cos(a);
-        minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y);
-      });
+    cardFlowers.forEach(({ px, py, paint: p }) => {
+      minX = Math.min(minX, px + p.ox); maxX = Math.max(maxX, px + p.ox + p.w);
+      minY = Math.min(minY, py + p.oy); maxY = Math.max(maxY, Math.min(G.vaseH, py + p.oy + p.h));
     });
     return { minX, maxX, minY, maxY };
   }
@@ -507,13 +660,13 @@
     cardFlowers.forEach((f, i) => {
       const g = p.grow ? p.grow[i] : 1;
       if (g <= 0) return;
-      const [sx, sy] = growScale(g), h = f.ih, w = h * natRatio(f), stemH = Math.max(0, f.len - h * .9);
+      const [sx, sy] = growScale(g);
+      if (!f.card || f.card.s !== s) f.card = Object.assign(paintFlower(f, s, document.createElement("canvas")), { s });
+      const c = f.card;
       ctx.save();
       ctx.globalAlpha = Math.min(1, g * 4);
-      ctx.translate(ox + f.px * s, oy + f.py * s); ctx.rotate(f.ang * Math.PI / 180); ctx.scale(sx, sy);
-      ctx.fillStyle = "#7c9a5a";
-      if (stemH) ctx.fillRect(-1.5 * s, -stemH * s, 3 * s, stemH * s);
-      ctx.drawImage(f.el.querySelector("img"), -w * s / 2, -f.len * s, w * s, h * s);
+      ctx.translate(ox + f.px * s, oy + f.py * s); ctx.scale(sx, sy);
+      ctx.drawImage(c.cv, c.ox * s, c.oy * s, c.w * s, c.h * s);
       ctx.restore();
     });
     ctx.globalAlpha = p.vase;
@@ -522,81 +675,155 @@
   }
 
   const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
-  const CARD_TITLE = "送你一枝春";
   const CARD_TITLE_FONT = '600 92px "Noto Serif TC","PMingLiU","MingLiU",serif';
-  // 版面（卡片 1080×1350）：字多時先把字縮小（最小 28px），還放不下才把花的區域縮小。
-  const CW = 1080, CH = 1350, TOP = 318, BOTTOM = 1252, ART_MAX = 540, ART_MIN = 330, GAP = 34, TX = 110, TW = 860;
+  // ---- 卡片可以換的東西（2026-12-12 定案：紙、框線、花的位置和大小；大字和裝飾也能換） ----
+  // safe：畫面邊到能放東西的距離；line：框線離邊多遠；ink／sub／head：內文、小字、大字的顏色
+  const PAPERS = [
+    { name: "水彩紙", img: "img/paper/watercolor.jpg", safe: 84, line: 42, ink: "#4A4844", sub: "#666259", head: "#4A5A7C", rule: "#B4A68E" },
+    { name: "霧面卡紙", img: "img/paper/matte.jpg", safe: 84, line: 42, ink: "#4A4844", sub: "#666259", head: "#4A5A7C", rule: "#B39D7A" },
+    { name: "手工毛邊紙", img: "img/paper/deckle.jpg", safe: 118, line: 84, ink: "#4A4844", sub: "#5F5B52", head: "#4A5A7C", rule: "#ADA18B" },
+    { name: "牛皮紙", img: "img/paper/kraft.jpg", safe: 84, line: 42, ink: "#33302B", sub: "#453F37", head: "#2F3D5C", rule: "#7D5F3E" }
+  ];
+  const FRAMES = ["不要框", "細線", "雙線", "圓角", "縫線", "葉子角"];
+  const POSES = [["left", "靠左"], ["center", "置中"], ["right", "靠右"]];
+  const TITLES = ["送你一枝春", "生日快樂", "謝謝你", "想念你", "恭喜你", "不放大字"];
+  const look = { paper: 0, frame: 0, pos: "center", scale: 100, title: 0, deco: false };
+  const CARD_TITLE = () => look.title === TITLES.length - 1 ? "" : TITLES[look.title];
+  PAPERS.forEach(p => { p.im = new Image(); });
+  const paperReady = i => { const p = PAPERS[i]; if (!p.im.src) p.im.src = p.img; return p.im.decode(); };
+  const CW = 1080, CH = 1350, GAP = 34;
   function wrapLines(ctx, paras, maxW) {
     const lines = [];
     for (const p of paras) {
       if (!p) { lines.push(""); continue; }
       let line = "";
-      for (const ch of p) { if (line && ctx.measureText(line + ch).width > maxW) { lines.push(line); line = ch; } else line += ch; }
+      for (const ch of p) {
+        if (!line || ctx.measureText(line + ch).width <= maxW) { line += ch; continue; }
+        // 標點不放在行頭：把上一個字一起帶到下一行
+        const cs = [...line], carry = "，。、！？；：）」』…,.!?)~～".includes(ch) && cs.length > 2 ? cs.pop() : "";
+        lines.push(cs.join("")); line = carry + ch;
+      }
       lines.push(line);
     }
     return lines;
   }
+  // 版面：花置中 → 字在下面；花靠左／靠右 → 字在旁邊。字多時先縮小字（最小 28px），還放不下才把花縮小。
   function layoutCard(ctx) {
     const to = $("cTo").value.trim(), msg = $("cMsg").value.replace(/\r/g, "").trim(), from = $("cFrom").value.trim();
     const paras = msg ? msg.replace(/\n{3,}/g, "\n\n").split("\n").map(s => s.trim()) : [];
-    const measure = fs => {
+    const P = PAPERS[look.paper], side = look.pos !== "center" && !!(to || msg || from), head = CARD_TITLE();
+    const titleY = look.deco ? 255 : P.safe + 92, top = head ? titleY + 72 : look.deco ? 200 : P.safe + 20;
+    const bottom = CH - P.safe - 34 - (look.deco && side ? 84 : 0), room = bottom - top, b = artBounds(), bw = b.maxX - b.minX, bh = b.maxY - b.minY;
+    const inner = CW - P.safe * 2, k = look.scale / 100;
+    const measure = (fs, tw) => {
       ctx.font = "400 " + fs + "px " + FONT;
-      const lines = wrapLines(ctx, paras, TW), lh = Math.round(fs * 1.5), toFs = fs + 4, fromFs = Math.max(26, fs - 2);
-      const toH = to ? Math.round(toFs * 1.5) + (lines.length ? 6 : 0) : 0, fromH = from ? 14 + Math.round(fromFs * 1.5) : 0;
-      return { to, from, lines, fs, lh, toFs, fromFs, toH, h: toH + lines.length * lh + fromH };
+      const lines = wrapLines(ctx, paras, tw), lh = Math.round(fs * 1.5), toFs = fs + 4, fromFs = Math.max(26, fs - 2);
+      ctx.font = "400 " + toFs + "px " + FONT;
+      const toLines = to ? wrapLines(ctx, ["給 " + to + "："], tw) : [], toLh = Math.round(toFs * 1.5);
+      const toH = toLines.length * toLh + (to && lines.length ? 6 : 0), fromH = from ? 14 + Math.round(fromFs * 1.5) : 0;
+      return { toLines, toLh, from, lines, fs, lh, toFs, fromFs, toH, tw, h: toH + lines.length * lh + fromH };
     };
+    const base = { P, head, titleY, top, bottom, side };
     for (;;) {
-      for (let fs = 42; fs >= 28; fs -= 2) {
-        const L = measure(fs), artH = Math.min(ART_MAX, BOTTOM - TOP - (L.h ? GAP + L.h : 0));
-        if (artH >= ART_MAX || (fs === 28 && artH >= ART_MIN)) return Object.assign(L, { artH });
+      if (side) {
+        // 花最寬不超過一半多一點，旁邊至少留 330 給字
+        let aw = Math.min(inner * .5 * k, inner - 330 - 40), ah = Math.min(aw / bw * bh, 780 * k, room); aw = ah / bh * bw;
+        for (let shrink = 1; shrink > .45; shrink -= .08) {
+          const w = aw * shrink, h = ah * shrink, tw = Math.min(inner - w - 40, 520);
+          for (let fs = 40; fs >= 28; fs -= 2) {
+            const L = measure(fs, tw);
+            if (L.h <= room) {
+              const total = w + 40 + tw, x0 = (CW - total) / 2, left = look.pos === "left", cy = top + room / 2;
+              return Object.assign(L, base, { art: { x: left ? x0 : x0 + tw + 40, y: cy - h / 2, w, h }, tx: left ? x0 + w + 40 : x0, ty: cy - L.h / 2 });
+            }
+          }
+        }
+      } else {
+        const tw = Math.min(860, inner - 40), maxW = look.deco ? 688 : inner, want = Math.min((look.deco ? 540 : 620) * k, maxW / bw * bh, room);
+        for (let fs = 42; fs >= 28; fs -= 2) {
+          const L = measure(fs, tw), free = room - (L.h ? GAP + L.h : 0), h = Math.min(want, free);
+          if (h >= want - .5 || (fs === 34 && h >= Math.min(want, 420)) || (fs === 28 && h >= Math.min(want, 260))) {
+            const w = h / bh * bw, total = h + (L.h ? GAP + L.h : 0), y = top + (room - total) / 2;
+            const x = look.pos === "left" ? P.safe : look.pos === "right" ? CW - P.safe - w : (CW - w) / 2;
+            return Object.assign(L, base, { art: { x, y, w, h }, tx: (CW - tw) / 2, ty: y + h + GAP });
+          }
+        }
       }
       if (paras.length <= 1) break;
       const last = paras.pop(); paras[paras.length - 1] += last;   // 換行太多：從後面把行併回去
     }
-    const L = measure(28);
-    return Object.assign(L, { artH: ART_MIN });
+    const tw = Math.min(860, inner - 40), L = measure(28, tw), h = 240, w = h / bh * bw;
+    return Object.assign(L, base, { art: { x: (CW - w) / 2, y: top, w, h }, tx: (CW - tw) / 2, ty: top + h + GAP });
   }
   function fitDraw(ctx, im, x, bottom, maxW, maxH) {
     const sc = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
     ctx.drawImage(im, x + (maxW - w) / 2, bottom - h, w, h);
   }
+  // 框線。W、H、內縮多少、第幾種、顏色；u：線的粗細倍數（小縮圖也用這個畫）
+  function drawFrame(ctx, W, H, m, kind, color, u) {
+    if (!kind) return;
+    const round = (i, r) => { const x = i, y = i, w = W - i * 2, h = H - i * 2; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.stroke(); };
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = "round"; ctx.lineWidth = 3 * u;
+    if (kind === 1) ctx.strokeRect(m, m, W - m * 2, H - m * 2);
+    if (kind === 2) { ctx.lineWidth = 6 * u; ctx.strokeRect(m, m, W - m * 2, H - m * 2); ctx.lineWidth = 2 * u; const i = m + 14 * u; ctx.strokeRect(i, i, W - i * 2, H - i * 2); }
+    if (kind === 3) round(m, 56 * u);
+    if (kind === 4) { ctx.lineWidth = 5 * u; ctx.setLineDash([22 * u, 18 * u]); round(m, 22 * u); }
+    if (kind === 5) {
+      const g = 170 * u;                            // 左上、右下各一枝小葉子，線在那裡斷開
+      ctx.beginPath(); ctx.moveTo(m + g, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, H - m - g); ctx.moveTo(W - m - g, H - m); ctx.lineTo(m, H - m); ctx.lineTo(m, m + g); ctx.stroke();
+      [[m, m, 0], [W - m, H - m, Math.PI]].forEach(([x, y, r]) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+        const leaf = (px, py, a, l) => { ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(l * .5, -l * .34, l, 0); ctx.quadraticCurveTo(l * .5, l * .34, 0, 0); ctx.fill(); ctx.restore(); };
+        [0, 1].forEach(t => {
+          ctx.save(); if (t) ctx.transform(0, 1, 1, 0, 0, 0);
+          ctx.beginPath(); ctx.moveTo(14 * u, 14 * u); ctx.quadraticCurveTo(70 * u, -6 * u, 150 * u, 4 * u); ctx.stroke();
+          [[42, 3, -.75], [60, 0, .7], [86, -2, -.65], [104, -1, .6], [128, 1, -.5]].forEach(([px, py, a]) => leaf(px * u, py * u, a, 34 * u)); leaf(148 * u, 4 * u, .08, 34 * u);
+          ctx.restore();
+        });
+        ctx.restore();
+      });
+    }
+    ctx.restore();
+  }
   function drawCard(ctx, L, p) {
-    const W = CW, H = CH;
+    const W = CW, H = CH, P = L.P;
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.globalAlpha = p.base;
-    ctx.fillStyle = "#FFFDF8"; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#efe5d6"; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
-    // 彩旗
-    const flagRatio = bunting.naturalHeight / bunting.naturalWidth, flagW = Math.min(W * .9, 144 / flagRatio);
-    ctx.drawImage(bunting, (W - flagW) / 2, 30, flagW, flagW * flagRatio);
+    ctx.drawImage(P.im, 0, 0, W, H);
+    drawFrame(ctx, W, H, P.line, look.frame, P.rule, 1);
     // 大字
-    ctx.font = CARD_TITLE_FONT; ctx.textBaseline = "middle"; ctx.fillStyle = "#4A5A7C"; ctx.textAlign = "left";
-    const chars = [...CARD_TITLE], gap = 8, widths = chars.map(ch => ctx.measureText(ch).width);
-    let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
-    chars.forEach((ch, i) => { ctx.fillText(ch, x, 255); x += widths[i] + gap; });
-    // 花的區域（置中）、下面的字
-    const total = L.artH + (L.h ? GAP + L.h : 0), artY = TOP + (BOTTOM - TOP - total) / 2, artBottom = artY + L.artH;
-    // 鳥在左下；兩個禮物盒疊在右下（小麻糬 12/06 選 3 號、6 號）
-    const k = clamp(L.artH / ART_MAX, .8, 1);
-    fitDraw(ctx, bird, 46, artBottom, 96 * k, 82 * k);
-    fitDraw(ctx, gift3, W - 46 - 104 * k - 62 * k, artBottom - 26 * k, 78 * k, 74 * k);
-    fitDraw(ctx, gift6, W - 46 - 104 * k, artBottom, 104 * k, 96 * k);
+    if (L.head) {
+      ctx.font = CARD_TITLE_FONT; ctx.textBaseline = "middle"; ctx.fillStyle = P.head; ctx.textAlign = "left";
+      const chars = [...L.head], gap = 8, widths = chars.map(ch => ctx.measureText(ch).width);
+      let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+      chars.forEach((ch, i) => { ctx.fillText(ch, x, L.titleY); x += widths[i] + gap; });
+    }
+    // 小裝飾：彩旗、左下的鳥、右下的兩個禮物盒（12/06 選 3 號、6 號）
+    if (look.deco) {
+      const flagRatio = bunting.naturalHeight / bunting.naturalWidth, flagW = Math.min((W - P.safe) * .9, 144 / flagRatio);
+      ctx.drawImage(bunting, (W - flagW) / 2, P.line - 12, flagW, flagW * flagRatio);
+      const bt = L.side ? H - P.safe + 10 : L.art.y + L.art.h, e = P.safe - 20;
+      fitDraw(ctx, bird, e, bt, 96, 82);
+      fitDraw(ctx, gift3, W - e - 166, bt - (L.side ? 0 : 26), 78, 74);
+      fitDraw(ctx, gift6, W - e - 104, bt, 104, 96);
+    }
     ctx.restore();
-    drawArt(ctx, { x: 196, y: artY, w: 688, h: L.artH }, p);
+    drawArt(ctx, L.art, p);
     // 字
     ctx.save();
     ctx.globalAlpha = p.text;
-    ctx.fillStyle = "#4A4844"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-    let y = artBottom + GAP;
-    if (L.to) { ctx.font = "400 " + L.toFs + "px " + FONT; ctx.fillText("給 " + L.to + "：", TX, y + (Math.round(L.toFs * 1.5) - L.toFs) / 2); y += L.toH; }
+    ctx.fillStyle = P.ink; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    let y = L.ty;
+    ctx.font = "400 " + L.toFs + "px " + FONT;
+    L.toLines.forEach((line, i) => ctx.fillText(line, L.tx, y + i * L.toLh + (L.toLh - L.toFs) / 2)); y += L.toH;
     ctx.font = "400 " + L.fs + "px " + FONT;
-    L.lines.forEach(line => { if (line) ctx.fillText(line, TX, y + (L.lh - L.fs) / 2); y += L.lh; });
-    if (L.from) { ctx.font = "400 " + L.fromFs + "px " + FONT; ctx.fillStyle = "#666259"; ctx.textAlign = "right"; ctx.fillText("—— " + L.from, W - TX, y + 14 + (Math.round(L.fromFs * 1.5) - L.fromFs) / 2); }
+    L.lines.forEach(line => { if (line) ctx.fillText(line, L.tx, y + (L.lh - L.fs) / 2); y += L.lh; });
+    if (L.from) { ctx.font = "400 " + L.fromFs + "px " + FONT; ctx.fillStyle = P.sub; ctx.textAlign = "right"; ctx.fillText("—— " + L.from, L.tx + L.tw, y + 14 + (Math.round(L.fromFs * 1.5) - L.fromFs) / 2); }
     ctx.restore();
     ctx.save();
     ctx.globalAlpha = p.base;
-    ctx.font = "400 26px " + FONT; ctx.fillStyle = "#666259"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("riverflower2025.com", W / 2, H - 52);
+    ctx.font = "400 26px " + FONT; ctx.fillStyle = P.sub; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("riverflower2025.com", W / 2, H - P.safe + 4);
     ctx.restore();
   }
   const FULL = { base: 1, vase: 1, grow: null, text: 1 };
@@ -604,9 +831,49 @@
     if (!cardFlowers.length) return false;
     const c = $("cardCanvas"), ctx = c.getContext("2d");
     drawCard(ctx, layoutCard(ctx), FULL);
-    $("finalCard").src = c.toDataURL("image/png");
+    $("finalCard").src = c.toDataURL("image/jpeg", .92);
     return true;
   }
+
+  // ---- 換紙、框線、位置、大小…：馬上畫給她看，停手後再存成圖 ----
+  let lookTimer = 0, lookRaf = 0, lookRun = 0;
+  async function changeLook() {
+    const run = ++lookRun, head = CARD_TITLE();
+    try { await paperReady(look.paper); if (head && document.fonts) await document.fonts.load(CARD_TITLE_FONT, head); } catch { toast("紙還沒到，等一下再試"); return; }
+    if (run !== lookRun || !cardFlowers.length) return;
+    if (!cardStage.classList.contains("done")) finishCard();      // 信封還沒拆就先打開，才看得到改了什麼
+    cardStage.classList.add("live");
+    cancelAnimationFrame(lookRaf);
+    lookRaf = requestAnimationFrame(() => { const ctx = animCanvas.getContext("2d"); drawCard(ctx, layoutCard(ctx), FULL); });
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(async () => { renderCard(); try { await $("finalCard").decode(); } catch {} if (run === lookRun) cardStage.classList.remove("live"); }, 220);
+  }
+  function optionRow(id, items, get, set) {
+    const row = $(id);
+    const paint = () => [...row.children].forEach((b, i) => { const on = get() === items[i][0]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    items.forEach(([v, name, pic]) => { const b = document.createElement("button"); b.type = "button"; if (pic) b.appendChild(pic); b.appendChild(document.createTextNode(name)); b.onclick = () => { set(v); paint(); changeLook(); }; row.appendChild(b); });
+    paint();
+  }
+  const thumb = draw => { const c = document.createElement("canvas"), im = new Image(); c.width = 176; c.height = 220; draw(c.getContext("2d")); im.src = c.toDataURL(); im.alt = ""; return im; };
+  const posThumb = pos => thumb(x => {
+    x.fillStyle = "#FBF7EF"; x.fillRect(0, 0, 176, 220); const cx = pos === "center" ? 88 : pos === "left" ? 52 : 124, y = pos === "center" ? 0 : 34;
+    x.fillStyle = "#96A1C3"; x.fillRect(cx - 14, 92 + y, 28, 46); x.fillStyle = "#E3A3A3"; [[-20, 72], [18, 66], [0, 48]].forEach(([a, b]) => { x.beginPath(); x.arc(cx + a, b + y, 20, 0, 7); x.fill(); });
+    x.fillStyle = "#A9A294"; (pos === "center" ? [[38, 160, 100], [38, 176, 100], [38, 192, 60]] : [0, 1, 2, 3, 4].map(i => [pos === "left" ? 98 : 18, 80 + i * 20, i === 4 ? 34 : 60])).forEach(([a, b, w]) => x.fillRect(a, b, w, 7));
+  });
+  optionRow("oPaper", PAPERS.map((p, i) => { const im = new Image(); im.src = p.img.replace(".jpg", "-s.jpg"); im.alt = ""; return [i, p.name, im]; }), () => look.paper, v => look.paper = v);
+  optionRow("oFrame", FRAMES.map((n, i) => [i, n, thumb(x => { x.fillStyle = "#FBF7EF"; x.fillRect(0, 0, 176, 220); drawFrame(x, 176, 220, 18, i, "#9C8A68", i === 5 ? .46 : .9); })]), () => look.frame, v => look.frame = v);
+  optionRow("oPos", POSES.map(([v, n]) => [v, n, posThumb(v)]), () => look.pos, v => look.pos = v);
+  optionRow("oTitle", TITLES.map((n, i) => [i, n]), () => look.title, v => look.title = v);
+  optionRow("oDeco", [[false, "不放"], [true, "彩旗、小鳥、禮物"]], () => look.deco, v => look.deco = v);
+  const setScale = v => { look.scale = clamp(v, 50, 140); $("oScale").value = look.scale; changeLook(); };
+  $("oScale").oninput = e => setScale(+e.target.value);
+  $("oMinus").onclick = () => setScale(look.scale - 10);
+  $("oPlus").onclick = () => setScale(look.scale + 10);
+  $("otabs").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$("otabs").children].forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".opane").forEach(p => p.hidden = p.dataset.p !== b.dataset.o);
+  };
 
   // ---- 開信封：蓋子打開 → 信封往下滑走、淡出 → 容器出現 → 花一枝一枝長 → 字出現 ----
   let cardTimer = 0, cardReplayTimer = 0, animRaf = 0;
@@ -629,7 +896,8 @@
   }
   function resetCardPlayback() {
     stopCardPlayback();
-    cardStage.classList.remove("is-playing", "done");
+    cardStage.classList.remove("is-playing", "done", "live");
+    clearTimeout(lookTimer); cancelAnimationFrame(lookRaf); lookRun++;
     clearAnim();
     if (reduceCardMotion.matches || !canShowEnvelope) {
       finishCard();
@@ -670,9 +938,9 @@
     try {
       const [artReady, motionReady, vaseReady] = await Promise.all([cardArtReady, motionArtReady, decoded([back, front])]);
       if (!artReady || !vaseReady) { toast("花的圖還沒到，等一下再試"); return; }
-      await Promise.all(bouquet.map(f => f.el.querySelector("img").decode()));
+      await Promise.all([paperReady(look.paper), ...bouquet.map(f => f.image.decode())]);
       if (document.fonts) await Promise.all([
-        document.fonts.load(CARD_TITLE_FONT, CARD_TITLE),
+        document.fonts.load(CARD_TITLE_FONT, TITLES.join("")),
         document.fonts.load("400 40px " + FONT, "給：—" + $("cMsg").value + $("cTo").value + $("cFrom").value)
       ]).catch(() => {});
       cardFlowers = bouquet;
@@ -683,7 +951,7 @@
       await $("finalCard").decode();
       resetCardPlayback();
       $("cardVeil").classList.add("open");
-      const probe = new File([new Blob()], "x.png", { type: "image/png" });
+      const probe = new File([new Blob()], "x.jpg", { type: "image/jpeg" });
       $("cShare").hidden = !!window.claude || !(navigator.canShare && navigator.canShare({ files: [probe] }));
     } catch {
       toast("卡片沒做成，再試一次");
@@ -707,22 +975,22 @@
     $("cardCanvas").toBlob(b => {
       if (!b) { toast("存不下來，再試一次"); return; }
       if (claudeDL) {
-        claudeDL.save({ filename: "川花_一枝春.png", data: b })
+        claudeDL.save({ filename: "川花_一枝春.jpg", data: b })
           .then(() => toast("存好了"))
           .catch(e => toast(e && e.code === "declined" ? "這次沒存" : "這裡存不了，請長按卡片圖存起來"));
         return;
       }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_一枝春.png";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_一枝春.jpg";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("存好了");
-    }, "image/png");
+    }, "image/jpeg", .92);
   };
   $("cShare").onclick = () => {
     if (!renderCard()) return;
     $("cardCanvas").toBlob(b => {
       if (!b) return;
-      const file = new File([b], "川花_一枝春.png", { type: "image/png" });
+      const file = new File([b], "川花_一枝春.jpg", { type: "image/jpeg" });
       navigator.share({ files: [file] }).catch(() => {});
-    }, "image/png");
+    }, "image/jpeg", .92);
   };
   $("cBack").onclick = () => {
     stopCardPlayback();
