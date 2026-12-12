@@ -182,7 +182,6 @@
   .ochoices button.on{border-color:var(--pink-deep);background:#fff6f7;color:var(--pink-deep)}
   .ochoices img,.ochoices svg{display:block;width:44px;height:55px;margin:0 auto 3px;border-radius:4px;pointer-events:none}
   .ochoices img{object-fit:cover;box-shadow:0 0 0 1px var(--line)}
-  .ochoices.words{flex-wrap:wrap}.ochoices.words button{font:600 14px/1.4 var(--serif);min-width:84px}
   .osize{display:flex;align-items:center;gap:8px;margin-top:8px}
   .osize span{font:400 13px/1.4 var(--sans);color:var(--ink2);white-space:nowrap}
   .osize button{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font:400 20px/1 var(--sans);color:var(--ink);cursor:pointer}
@@ -256,7 +255,7 @@
           <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.85s;--lift:-384%;--sway:15%" alt="">
           <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:2.05s;--lift:-333%;--sway:-18%" alt="">
           <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:2.25s;--lift:-256%;--sway:-14%" alt="">
-          <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">輕輕拆開</div></div>
+          <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">點封蠟章拆開</div></div>
         </div>
         <canvas class="anim" id="animCard" width="1080" height="1350"></canvas>
         <img class="final" id="finalCard" alt="做好的卡片">
@@ -264,18 +263,18 @@
     </div>
     <div class="cform">
       <div class="copts" id="copts">
-        <div class="otabs" id="otabs"><button type="button" class="on" data-o="paper">紙</button><button type="button" data-o="frame">框線</button><button type="button" data-o="flower">花</button><button type="button" data-o="title">大字</button><button type="button" data-o="deco">裝飾</button></div>
+        <div class="otabs" id="otabs"><button type="button" class="on" data-o="paper">紙</button><button type="button" data-o="frame">框線</button><button type="button" data-o="flower">花</button></div>
         <div class="opane" data-p="paper"><div class="ochoices" id="oPaper"></div></div>
         <div class="opane" data-p="frame" hidden><div class="ochoices" id="oFrame"></div></div>
         <div class="opane" data-p="flower" hidden>
           <div class="ochoices" id="oPos"></div>
           <div class="osize"><span>大小</span><button type="button" id="oMinus" aria-label="花小一點">－</button><input type="range" id="oScale" min="50" max="140" step="5" value="100" aria-label="花的大小"><button type="button" id="oPlus" aria-label="花大一點">＋</button></div>
         </div>
-        <div class="opane" data-p="title" hidden><div class="ochoices words" id="oTitle"></div></div>
-        <div class="opane" data-p="deco" hidden><div class="ochoices words" id="oDeco"></div></div>
       </div>
       <h2>寫幾句話，夾在花裡</h2>
       <p class="lead">寫好了，存進手機，傳給想念的人。</p>
+      <label for="cTitle">標題（最多 20 字，中文、英文都行，可以不寫） <span id="cTitleN">0／20</span></label>
+      <input id="cTitle" maxlength="20" placeholder="例如：生日快樂、Happy Birthday">
       <label for="cTo">寫給（最多 12 字） <span id="cToN">0／12</span></label>
       <input id="cTo" maxlength="12" placeholder="例如：媽媽">
       <label for="cMsg">想說的話（最多 150 字） <span id="cMsgN">0／150</span></label>
@@ -617,15 +616,9 @@
 
   // ================= 做成卡片（全部在讀者自己的瀏覽器裡完成，不上傳） =================
   // 卡片照插花時選的容器畫；花和容器最多佔卡片高度 40%，下面留給字。
-  const bunting = new Image(), bird = new Image(), gift3 = new Image(), gift6 = new Image();
-  bunting.src = "img/card/bunting.png";
-  bird.src = "img/card/bird.png";
-  gift3.src = "img/card/gift3.png";
-  gift6.src = "img/card/gift6.png";
   const cardStage = $("cstage"), animCanvas = $("animCard");
   const stillEnvelope = $("envStill");
   const decoded = images => Promise.all(images.map(im => im.decode())).then(() => true, () => false);
-  const cardArtReady = decoded([bunting, bird, gift3, gift6]);
   const motionArtReady = decoded([...cardStage.querySelectorAll(".card-scene img[src]")].filter(im => im !== stillEnvelope));
   const stillArtReady = decoded([stillEnvelope]);
   const reduceCardMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -677,7 +670,7 @@
 
   const FONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
   const CARD_TITLE_FONT = '600 92px "Noto Serif TC","PMingLiU","MingLiU",serif';
-  // ---- 卡片可以換的東西（2026-12-12 定案：紙、框線、花的位置和大小；大字和裝飾也能換） ----
+  // ---- 卡片可以換的東西（2026-12-12 定案：紙、框線、花的位置和大小；標題自己打） ----
   // safe：畫面邊到能放東西的距離；line：框線離邊多遠；ink／sub／head：內文、小字、大字的顏色
   const PAPERS = [
     { name: "水彩紙", img: "img/paper/watercolor.jpg", safe: 84, line: 42, ink: "#4A4844", sub: "#666259", head: "#4A5A7C", rule: "#B4A68E" },
@@ -685,11 +678,10 @@
     { name: "手工毛邊紙", img: "img/paper/deckle.jpg", safe: 118, line: 84, ink: "#4A4844", sub: "#5F5B52", head: "#4A5A7C", rule: "#ADA18B" },
     { name: "牛皮紙", img: "img/paper/kraft.jpg", safe: 84, line: 42, ink: "#33302B", sub: "#453F37", head: "#2F3D5C", rule: "#7D5F3E" }
   ];
-  const FRAMES = ["不要框", "細線", "雙線", "圓角", "縫線", "葉子角"];
+  const FRAMES = ["不要框", "細線", "雙線", "圓角", "葉子角"];
   const POSES = [["left", "靠左"], ["center", "置中"], ["right", "靠右"]];
-  const TITLES = ["送你一枝春", "生日快樂", "謝謝你", "想念你", "恭喜你", "不放大字"];
-  const look = { paper: 0, frame: 0, pos: "center", scale: 100, title: 0, deco: false };
-  const CARD_TITLE = () => look.title === TITLES.length - 1 ? "" : TITLES[look.title];
+  const look = { paper: 0, frame: 0, pos: "center", scale: 100 };
+  const CARD_TITLE = () => $("cTitle").value.trim();   // 標題由寫卡的人自己打，沒打就不放
   PAPERS.forEach(p => { p.im = new Image(); });
   const paperReady = i => { const p = PAPERS[i]; if (!p.im.src) p.im.src = p.img; return p.im.decode(); };
   const CW = 1080, CH = 1350, GAP = 34;
@@ -713,8 +705,8 @@
     const to = $("cTo").value.trim(), msg = $("cMsg").value.replace(/\r/g, "").trim(), from = $("cFrom").value.trim();
     const paras = msg ? msg.replace(/\n{3,}/g, "\n\n").split("\n").map(s => s.trim()) : [];
     const P = PAPERS[look.paper], side = look.pos !== "center" && !!(to || msg || from), head = CARD_TITLE();
-    const titleY = look.deco ? 255 : P.safe + 92, top = head ? titleY + 72 : look.deco ? 200 : P.safe + 20;
-    const bottom = CH - P.safe - 34 - (look.deco && side ? 84 : 0), room = bottom - top, b = artBounds(), bw = b.maxX - b.minX, bh = b.maxY - b.minY;
+    const titleY = P.safe + 92, top = head ? titleY + 72 : P.safe + 20;
+    const bottom = CH - P.safe - 34, room = bottom - top, b = artBounds(), bw = b.maxX - b.minX, bh = b.maxY - b.minY;
     const inner = CW - P.safe * 2, k = look.scale / 100;
     const measure = (fs, tw) => {
       ctx.font = "400 " + fs + "px " + FONT;
@@ -740,7 +732,7 @@
           }
         }
       } else {
-        const tw = Math.min(860, inner - 40), maxW = look.deco ? 688 : inner, want = Math.min((look.deco ? 540 : 620) * k, maxW / bw * bh, room);
+        const tw = Math.min(860, inner - 40), maxW = inner, want = Math.min(620 * k, maxW / bw * bh, room);
         for (let fs = 42; fs >= 28; fs -= 2) {
           const L = measure(fs, tw), free = room - (L.h ? GAP + L.h : 0), h = Math.min(want, free);
           if (h >= want - .5 || (fs === 34 && h >= Math.min(want, 420)) || (fs === 28 && h >= Math.min(want, 260))) {
@@ -756,10 +748,6 @@
     const tw = Math.min(860, inner - 40), L = measure(28, tw), h = 240, w = h / bh * bw;
     return Object.assign(L, base, { art: { x: (CW - w) / 2, y: top, w, h }, tx: (CW - tw) / 2, ty: top + h + GAP });
   }
-  function fitDraw(ctx, im, x, bottom, maxW, maxH) {
-    const sc = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
-    ctx.drawImage(im, x + (maxW - w) / 2, bottom - h, w, h);
-  }
   // 框線。W、H、內縮多少、第幾種、顏色；u：線的粗細倍數（小縮圖也用這個畫）
   function drawFrame(ctx, W, H, m, kind, color, u) {
     if (!kind) return;
@@ -768,8 +756,7 @@
     if (kind === 1) ctx.strokeRect(m, m, W - m * 2, H - m * 2);
     if (kind === 2) { ctx.lineWidth = 6 * u; ctx.strokeRect(m, m, W - m * 2, H - m * 2); ctx.lineWidth = 2 * u; const i = m + 14 * u; ctx.strokeRect(i, i, W - i * 2, H - i * 2); }
     if (kind === 3) round(m, 56 * u);
-    if (kind === 4) { ctx.lineWidth = 5 * u; ctx.setLineDash([22 * u, 18 * u]); round(m, 22 * u); }
-    if (kind === 5) {
+    if (kind === 4) {
       const g = 170 * u;                            // 左上、右下各一枝小葉子，線在那裡斷開
       ctx.beginPath(); ctx.moveTo(m + g, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, H - m - g); ctx.moveTo(W - m - g, H - m); ctx.lineTo(m, H - m); ctx.lineTo(m, m + g); ctx.stroke();
       [[m, m, 0], [W - m, H - m, Math.PI]].forEach(([x, y, r]) => {
@@ -795,19 +782,13 @@
     drawFrame(ctx, W, H, P.line, look.frame, P.rule, 1);
     // 大字
     if (L.head) {
-      ctx.font = CARD_TITLE_FONT; ctx.textBaseline = "middle"; ctx.fillStyle = P.head; ctx.textAlign = "left";
-      const chars = [...L.head], gap = 8, widths = chars.map(ch => ctx.measureText(ch).width);
-      let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
-      chars.forEach((ch, i) => { ctx.fillText(ch, x, L.titleY); x += widths[i] + gap; });
-    }
-    // 小裝飾：彩旗、左下的鳥、右下的兩個禮物盒（12/06 選 3 號、6 號）
-    if (look.deco) {
-      const flagRatio = bunting.naturalHeight / bunting.naturalWidth, flagW = Math.min((W - P.safe) * .9, 144 / flagRatio);
-      ctx.drawImage(bunting, (W - flagW) / 2, P.line - 12, flagW, flagW * flagRatio);
-      const bt = L.side ? H - P.safe + 10 : L.art.y + L.art.h, e = P.safe - 20;
-      fitDraw(ctx, bird, e, bt, 96, 82);
-      fitDraw(ctx, gift3, W - e - 166, bt - (L.side ? 0 : 26), 78, 74);
-      fitDraw(ctx, gift6, W - e - 104, bt, 104, 96);
+      ctx.textBaseline = "middle"; ctx.fillStyle = P.head; ctx.textAlign = "left";
+      // 中文字距拉開一點；整串英文照原本的字距。太長就把字縮小到放得下
+      const cjk = /[^\u0000-\u024F]/.test(L.head), parts = cjk ? [...L.head] : [L.head], gap = cjk ? 8 : 0, room = W - P.safe * 2 - (look.frame === 4 ? 130 : 40);
+      const wide = fs => { ctx.font = CARD_TITLE_FONT.replace("92px", fs + "px"); return parts.reduce((a, c) => a + ctx.measureText(c).width, 0) + gap * (parts.length - 1); };
+      let fs = 92, w = wide(fs); while (w > room && fs > 30) w = wide(fs -= 2);
+      let x = (W - w) / 2;
+      parts.forEach(c => { ctx.fillText(c, x, L.titleY); x += ctx.measureText(c).width + gap; });
     }
     ctx.restore();
     drawArt(ctx, L.art, p);
@@ -862,10 +843,8 @@
     x.fillStyle = "#A9A294"; (pos === "center" ? [[38, 160, 100], [38, 176, 100], [38, 192, 60]] : [0, 1, 2, 3, 4].map(i => [pos === "left" ? 98 : 18, 80 + i * 20, i === 4 ? 34 : 60])).forEach(([a, b, w]) => x.fillRect(a, b, w, 7));
   });
   optionRow("oPaper", PAPERS.map((p, i) => { const im = new Image(); im.src = p.img.replace(".jpg", "-s.jpg"); im.alt = ""; return [i, p.name, im]; }), () => look.paper, v => look.paper = v);
-  optionRow("oFrame", FRAMES.map((n, i) => [i, n, thumb(x => { x.fillStyle = "#FBF7EF"; x.fillRect(0, 0, 176, 220); drawFrame(x, 176, 220, 18, i, "#9C8A68", i === 5 ? .46 : .9); })]), () => look.frame, v => look.frame = v);
+  optionRow("oFrame", FRAMES.map((n, i) => [i, n, thumb(x => { x.fillStyle = "#FBF7EF"; x.fillRect(0, 0, 176, 220); drawFrame(x, 176, 220, 18, i, "#9C8A68", i === 4 ? .46 : .9); })]), () => look.frame, v => look.frame = v);
   optionRow("oPos", POSES.map(([v, n]) => [v, n, posThumb(v)]), () => look.pos, v => look.pos = v);
-  optionRow("oTitle", TITLES.map((n, i) => [i, n]), () => look.title, v => look.title = v);
-  optionRow("oDeco", [[false, "不放"], [true, "彩旗、小鳥、禮物"]], () => look.deco, v => look.deco = v);
   const setScale = v => { look.scale = clamp(v, 50, 140); $("oScale").value = look.scale; changeLook(); };
   $("oScale").oninput = e => setScale(+e.target.value);
   $("oMinus").onclick = () => setScale(look.scale - 10);
@@ -879,11 +858,12 @@
   // ---- 開信封：蓋子打開 → 信封往下滑走、淡出 → 容器出現 → 花一枝一枝長 → 字出現 ----
   let cardTimer = 0, cardReplayTimer = 0, animRaf = 0;
   function onCardInput() {
-    [["cTo", 12], ["cMsg", 150], ["cFrom", 8]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; });
+    [["cTitle", 20], ["cTo", 12], ["cMsg", 150], ["cFrom", 8]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; });
     $("envTo").textContent = "寄給" + ($("cTo").value.trim() || "你");
-    clearTimeout(cardTimer); cardTimer = setTimeout(renderCard, 150);
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(async () => { const t = CARD_TITLE(); if (t && document.fonts) await document.fonts.load(CARD_TITLE_FONT, t).catch(() => {}); renderCard(); }, 150);
   }
-  ["cTo", "cMsg", "cFrom"].forEach(id => $(id).addEventListener("input", onCardInput));
+  ["cTitle", "cTo", "cMsg", "cFrom"].forEach(id => $(id).addEventListener("input", onCardInput));
   function clearAnim() { animCanvas.getContext("2d").clearRect(0, 0, animCanvas.width, animCanvas.height); }
   function stopCardPlayback() {
     clearTimeout(cardReplayTimer);
@@ -937,11 +917,11 @@
     const bouquet = flowers.slice(), v = VASES[vaseIdx], back = new Image(), front = new Image();
     back.src = v.back; front.src = v.front;
     try {
-      const [artReady, motionReady, vaseReady] = await Promise.all([cardArtReady, motionArtReady, decoded([back, front])]);
-      if (!artReady || !vaseReady) { toast("花的圖還沒到，等一下再試"); return; }
+      const [motionReady, vaseReady] = await Promise.all([motionArtReady, decoded([back, front])]);
+      if (!vaseReady) { toast("花的圖還沒到，等一下再試"); return; }
       await Promise.all([paperReady(look.paper), ...bouquet.map(f => f.image.decode())]);
       if (document.fonts) await Promise.all([
-        document.fonts.load(CARD_TITLE_FONT, TITLES.join("")),
+        document.fonts.load(CARD_TITLE_FONT, CARD_TITLE() || "花"),
         document.fonts.load("400 40px " + FONT, "給：—" + $("cMsg").value + $("cTo").value + $("cFrom").value)
       ]).catch(() => {});
       cardFlowers = bouquet;
@@ -976,12 +956,12 @@
     $("cardCanvas").toBlob(b => {
       if (!b) { toast("存不下來，再試一次"); return; }
       if (claudeDL) {
-        claudeDL.save({ filename: "川花_一枝春.jpg", data: b })
+        claudeDL.save({ filename: "川花_插花卡片.jpg", data: b })
           .then(() => toast("存好了"))
           .catch(e => toast(e && e.code === "declined" ? "這次沒存" : "這裡存不了，請長按卡片圖存起來"));
         return;
       }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_一枝春.jpg";
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_插花卡片.jpg";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("存好了");
     }, "image/jpeg", .92);
   };
@@ -989,7 +969,7 @@
     if (!renderCard()) return;
     $("cardCanvas").toBlob(b => {
       if (!b) return;
-      const file = new File([b], "川花_一枝春.jpg", { type: "image/jpeg" });
+      const file = new File([b], "川花_插花卡片.jpg", { type: "image/jpeg" });
       navigator.share({ files: [file] }).catch(() => {});
     }, "image/jpeg", .92);
   };
