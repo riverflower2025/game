@@ -3,8 +3,16 @@
   const card = document.getElementById("cardVeil");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const imageDir = new URL("img/", document.currentScript.src);
-  // 座標以底圖為準。直版可在這裡加 portrait，桌面高度用圖高比例。
+  // 座標以底圖為準。直版窗景貼齊左上角，桌面高度用圖高比例。
   const scenes = {
+    portrait: {
+      file: "bg_phone.webp", full: "bg_phone_full.webp", w: 1024, h: 1536, table: 1180 / 1536,
+      patch: { file: "curtain/phone-window.webp", x: 0, y: 0, width: 368, height: 592 },
+      fabric: { file: "curtain/phone-sheers.webp", x: 128, y: 0, width: 336, height: 516 },
+      tile: { x: 64, y: 0, width: 464, height: 544 },
+      // 手機版不放窗光（12/13 決定：太干擾）。
+      rays: []
+    },
     landscape: {
       file: "bg_room.jpg", w: 1536, h: 1024, table: .875,
       patch: { file: "curtain/room-patch.webp", x: 32, y: 0, width: 816, height: 752 },
@@ -17,7 +25,11 @@
       ]
     }
   };
-  let current = scenes.landscape;
+  function chooseRoom() {
+    const w = stage.clientWidth;
+    return w <= 600 && w < 1.15 * stage.clientHeight ? scenes.portrait : scenes.landscape;
+  }
+  let current = chooseRoom();
   window.roomScene = () => current;
   const interval = 1000 / 30;
   const wave = (t, period, phase = 0) => Math.sin(t * 2 * Math.PI / period + phase);
@@ -55,7 +67,7 @@
       }
     }
     return { left: crop.x + left - 48, right: crop.x + right + 48,
-      top: crop.y + top - 22, bottom: crop.y + bottom + 22 };
+      top: crop.y + top - 22, bottom: crop.y + bottom + 22, anchor: crop.anchor };
   }
 
   function meshRenderer(canvas, fabric, { fabric: crop, tile }) {
@@ -254,20 +266,28 @@
       const position = stage.style.backgroundPosition.split(" ").map(parseFloat);
       const inline = backgroundWidth > 0 && position.length === 2 && position.every(Number.isFinite);
       const s = inline ? backgroundWidth / room.w : Math.max(width / room.w, height / room.h);
-      const x = inline ? position[0] : (width - room.w * s) / 2;
-      const y = inline ? position[1] : height - room.h * s;
+      const bx = inline ? position[0] : (width - room.w * s) / 2;
+      const by = inline ? position[1] : height - room.h * s;
+      const x = room.full ? 0 : bx;
+      const y = room.full ? 0 : by;
+      // 落在桌上的光跟著桌面（背景）對齊，不跟著貼左上角的窗。
+      const origin = dim => dim.anchor === "table" ? [bx, by] : [x, y];
       function place(element, dim) {
+        const [ox, oy] = origin(dim);
         Object.assign(element.style, {
           position: "absolute", display: "block", pointerEvents: "none",
-          left: x + dim.x * s + "px", top: y + dim.y * s + "px",
+          left: ox + dim.x * s + "px", top: oy + dim.y * s + "px",
           width: dim.width * s + "px", height: dim.height * s + "px"
         });
       }
       place(patch, room.patch);
       place(canvas, tile);
       rays.forEach((img, i) => place(img, room.rays[i]));
-      inStage = bounds.some(box => x + box.right * s > 0 && x + box.left * s < width &&
-        y + box.bottom * s > 0 && y + box.top * s < height);
+      inStage = bounds.some(box => {
+        const [ox, oy] = origin(box);
+        return ox + box.right * s > 0 && ox + box.left * s < width &&
+          oy + box.bottom * s > 0 && oy + box.top * s < height;
+      });
       schedule();
     }
 
@@ -276,7 +296,7 @@
     }
 
     function onReduced() {
-      layer.hidden = reduced.matches;
+      layer.hidden = !room.full && reduced.matches;
       schedule();
     }
 
@@ -318,31 +338,64 @@
       reduced.removeEventListener("change", onReduced);
       layer.remove();
     }
-    canvas.addEventListener("webglcontextlost", unmount, { once: true });
+    canvas.addEventListener("webglcontextlost", () => {
+      if (!active) return;
+      unmount();
+      if (room.full) showStill(room);
+    }, { once: true });
     return unmount;
   }
 
-  const portrait = matchMedia("(orientation: portrait)");
-  let unmount, request = 0;
+  let unmount, target;
+  function display(room, src) {
+    unmount?.();
+    unmount = null;
+    current = room;
+    stage.style.backgroundImage = `url("${src}")`;
+    stage.dispatchEvent(new Event("room-change"));
+  }
+
+  // 備用圖上半部保留整扇窗，下半部仍依瓶底定位。
+  function showStill(room) {
+    const url = new URL(room.full || room.file, imageDir);
+    display(room, url);
+    if (!room.full) return;
+    const still = document.createElement("div");
+    still.style.cssText = `position:absolute;inset:0;pointer-events:none;background:url("${url}") left top/cover no-repeat;mask-image:linear-gradient(black 60%,transparent 80%)`;
+    stage.prepend(still);
+    unmount = () => still.remove();
+  }
+
   async function changeRoom() {
-    const room = (portrait.matches && scenes.portrait) || scenes.landscape;
-    const id = ++request;
-    if (room === current && unmount) return;
+    const room = chooseRoom();
+    if (target?.room === room) return;
+    const token = target = { room };
+    // 換方向時，舊景留到新景可顯示為止。
+    let ready = false;
+    if (!stage.style.backgroundImage) showStill(room);
+    const still = loadImage({ ...room, file: room.full || room.file });
+    still.then(() => {
+      if (target === token && !ready && current !== room) showStill(room);
+    }).catch(() => {});
     try {
-      const [background, patch, fabric, ...rays] =
-        await Promise.all([room, room.patch, room.fabric, ...room.rays].map(loadImage));
-      if (id !== request) return;
-      unmount?.();
-      if (current !== room) {
-        current = room;
-        stage.style.backgroundImage = `url("${background.src}")`;
-        stage.dispatchEvent(new Event("room-change"));
-      }
+      const [background, patch, fabric, ...rays] = await Promise.all([
+        room.full ? loadImage(room) : still,
+        ...[room.patch, room.fabric, ...room.rays].map(loadImage)
+      ]);
+      if (target !== token) return;
+      display(room, background.src);
       unmount = mount(room, patch, fabric, rays);
+      ready = true;
     } catch {
-      // 圖或繪圖功能不可用時，保留完整的原背景。
+      if (target !== token) return;
+      try {
+        await still;
+        if (target === token) showStill(room);
+      } catch {
+        if (target === token && room.full && current === room) showStill(scenes.landscape);
+      }
     }
   }
-  if (scenes.portrait) portrait.addEventListener("change", changeRoom);
+  new ResizeObserver(changeRoom).observe(stage);
   changeRoom();
 })();

@@ -34,7 +34,7 @@
   .menu.open{display:block}
   .menu button{display:block;width:140px;border:0;background:none;padding:8px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
   .menu button:hover{background:#fbf3f4}
-  #stage{position:relative;flex:1;touch-action:none;overflow:hidden;cursor:crosshair;background:#fff3e3 url(img/bg_room.jpg) no-repeat center bottom/cover}
+  #stage{position:relative;flex:1;touch-action:none;overflow:hidden;cursor:crosshair;background:#fff3e3 no-repeat center bottom/cover}
   #flowers{position:absolute;inset:0}
   .fl{position:absolute;width:0;height:0;pointer-events:none}
   .rot,.sway{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
@@ -379,7 +379,7 @@
     const hx0 = left + v.hole[0] * vaseW, hx1 = left + v.hole[1] * vaseW;
     // 底圖：讓圖裡的木桌剛好在容器底下
     const BG = window.roomScene?.() ?? { w: 1536, h: 1024, table: 0.875 };
-    const tableY = H - vb, bs = Math.max(W / BG.w, tableY / (BG.h * BG.table), (H + 1) / BG.h);
+    const tableY = H - vb - (BG.full ? H * .055 : 0), bs = Math.max(W / BG.w, tableY / (BG.h * BG.table), (H + 1) / BG.h);
     const bw = BG.w * bs, bh = BG.h * bs;
     stage.style.backgroundSize = bw + "px " + bh + "px";
     stage.style.backgroundPosition = (W - bw) / 2 + "px " + (tableY - BG.table * bh) + "px";
