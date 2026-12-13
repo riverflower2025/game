@@ -563,6 +563,7 @@
     drag = null; label.style.display = "none";
     if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && near) { f.el.remove(); return; }   // 只是點一下就不插
     f.el.classList.remove("ghost"); f.id = ++uid; flowers.push(f); restack(); grow(f); plugSound(); update();
+    stage.dispatchEvent(new Event("curtain-gust"));
     $("hint").style.opacity = 0;
   }
 
@@ -998,5 +999,6 @@
   });
 })();
 </script>
+<script src="curtain.js"></script>
 </body>
 </html>
