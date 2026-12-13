@@ -21,7 +21,7 @@ const FLOWERS = [
   { name: "尤加利", img: "img/eucalyptus.png", cat: "葉材", size: 1.1, stem: [0.4982, 0.9429, 0.0105, -0.16, "#a1781c"] },
   { name: "蘆筍草", img: "img/f18/asparagus.webp", cat: "葉材", size: 1.028, stem: [0.4665, 0.9945, 0.0137, -0.04, "#a8a85d"] },
   { name: "卡斯比亞", img: "img/f18/caspia.webp", cat: "葉材", size: 1.021, stem: [0.5063, 0.9950, 0.0183, 0.04, "#9b9f5a"] },
-  { name: "滿天星", img: "img/f18/gypsophila.webp", cat: "葉材", size: 0.839, stem: [0.5003, 0.9937, 0.0283, -0.03, "#899056"] },
+  { name: "滿天星", img: "img/f18/gypsophila.webp", cat: "配花", size: 0.839, stem: [0.5003, 0.9937, 0.0283, -0.03, "#899056"] },
   { name: "狼尾", img: "img/f18/foxtail.webp", cat: "葉材", size: 0.925, stem: [0.4789, 0.9941, 0.0147, -0.04, "#909451"] },
   { name: "魯斯葉", img: "img/f18/ruscus.webp", cat: "葉材", size: 1.24, stem: [0.5107, 0.9953, 0.0156, 0.10, "#959a5d"] }
 ];

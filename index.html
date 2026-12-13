@@ -104,7 +104,7 @@
   .bcell .q{font-size:26px;display:block;margin-bottom:2px;pointer-events:none}
   .bdetail{margin-top:10px;background:#f6f1ea;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px}
 
-  .cardveil{position:fixed;inset:0;background:#fffdf9f2;display:none;z-index:990;overflow:auto}
+  .cardveil{position:fixed;inset:0;background:#fffdf9;display:none;z-index:990;overflow:auto}
   .cardveil.open{display:block}
   .cwrap{max-width:980px;margin:0 auto;padding:18px 16px 30px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
   @media (max-width:760px){.cwrap{grid-template-columns:1fr;gap:14px}}
@@ -190,6 +190,8 @@
   .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
   .cpreview:has(> .cstage.done) + .cform .cbuy{display:block}
   .cbuy .wide{grid-column:1/-1}
+  .cform textarea.mbody{height:84px}
+  .cbuy #mBody{margin-bottom:10px}
   /* 2026-12-13：信封只給收到連結的朋友拆；寄的人插完直接看卡片 */
   .cstage:not(.receive) .card-scene{display:none}
   .rlead,#cMine{display:none}
@@ -287,6 +289,10 @@
       <div class="cbuy">
         <section class="cbuy-group">
           <h3>寄給遠方的人</h3>
+          <label for="mSub">信件主旨（可以不填） <span id="mSubN">0／30</span></label>
+          <input id="mSub" maxlength="30" placeholder="送你一束花">
+          <label for="mBody">信件內文（可以不填，花卡連結會自動附在後面） <span id="mBodyN">0／200</span></label>
+          <textarea id="mBody" class="mbody" maxlength="200" placeholder="送你一束花，點開就能看到花卡"></textarea>
           <div class="cbuy-grid">
             <button class="pill ghostb soon" type="button">用 LINE 寄出</button>
             <button class="pill ghostb" type="button" id="cMail">用 Gmail 寄出</button>
@@ -309,8 +315,8 @@
 </div>
 <canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
 
-<script src="flowers.js?v=1212"></script>
-<script src="vases.js?v=1212"></script>
+<script src="flowers.js?v=1213"></script>
+<script src="vases.js?v=1213"></script>
 <script src="curtain.js"></script>
 <script>
 (() => {
@@ -474,7 +480,10 @@
     f.bend = (Math.random() < .5 ? -1 : 1) * (.05 + Math.random() * .09);   // 每枝天生彎一點點，不會像直棍子
     f.el = el; return el;
   }
+  // 花莖長度換算成「花瓶原尺寸」記住（nlen），畫面變大變小（例如手機鍵盤跳出來）都照比例算回來
+  const curK = () => G.vaseH / G.v.h;
   function place(f) {
+    if (f.nlen != null) f.len = f.nlen * curK();
     f.ang = clamp(f.ar, -G.v.maxAng, G.v.maxAng);
     // 往哪邊斜，莖就靠哪邊的瓶口
     const [x, y] = pivot(f.cr * .5 + f.ang / G.v.maxAng * G.v.spread * .75);
@@ -550,7 +559,7 @@
     drag.x = x; drag.y = y;
     if (!raf) raf = requestAnimationFrame(() => {
       raf = 0; if (!drag) return;
-      Object.assign(drag.f, fromPointer(drag.x, drag.y)); place(drag.f);
+      const p = fromPointer(drag.x, drag.y); p.nlen = p.len / curK(); Object.assign(drag.f, p); place(drag.f);
       label.style.display = "block";
       label.textContent = cm(drag.f.len) + "cm　" + Math.round(drag.f.ang) + "°";
       label.style.left = (drag.x + 16) + "px"; label.style.top = (drag.y - 40) + "px";
@@ -561,7 +570,7 @@
   function end(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const { f, cx: sx, cy: sy, near } = drag, r = stage.getBoundingClientRect();
-    if (e.type === "pointerup") { Object.assign(f, fromPointer(e.clientX - r.left, e.clientY - r.top)); place(f); }   // 畫很快也要算到最後一點
+    if (e.type === "pointerup") { const p = fromPointer(e.clientX - r.left, e.clientY - r.top); p.nlen = p.len / curK(); Object.assign(f, p); place(f); }   // 畫很快也要算到最後一點
     else if (!f.paint) { f.el.remove(); drag = null; label.style.display = "none"; return; }
     drag = null; label.style.display = "none";
     if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && near) { f.el.remove(); return; }   // 只是點一下就不插
@@ -1000,20 +1009,20 @@
     const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out;
   }
   async function packCard() {
-    const k = G.vaseH / G.v.h;                    // 換成「花瓶原尺寸」的長度，對方螢幕大小不同也一樣
-    const d = [1, vaseIdx, look.paper, look.frame, POSES.findIndex(p => p[0] === look.pos), look.scale,
+    const d = [2, vaseIdx, look.paper, look.frame, POSES.findIndex(p => p[0] === look.pos), look.scale,
       CARD_TITLE(), $("cTo").value.trim(), $("cMsg").value.replace(/\r/g, "").trim(), $("cFrom").value.trim(),
-      cardFlowers.map(f => [f.fi, Math.round(f.cr * 1000), Math.round(f.len / k * 10), Math.round(f.ar * 10), Math.round(f.bend * 1000)])];
+      cardFlowers.map(f => [f.fi, Math.round(f.cr * 1000), Math.round(f.nlen * 10), Math.round(f.ar * 10), Math.round(f.bend * 1000)])];
     const raw = new TextEncoder().encode(JSON.stringify(d));
     if (window.CompressionStream) { try { return "z" + b64.enc(await squeeze(raw, true)); } catch {} }
     return "j" + b64.enc(raw);
   }
+  // 第 1 版連結（12/13 下午寄出的）花莖長度在手機鍵盤跳出時會算錯，打開時最長只給花瓶的 2.2 倍
   async function unpackCard(s) {
     if (s.length < 2 || s.length > 8000) throw 0;
     let raw = b64.dec(s.slice(1));
     if (s[0] === "z") raw = await squeeze(raw, false); else if (s[0] !== "j") throw 0;
     const d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
-    if (!Array.isArray(d) || d[0] !== 1 || !Array.isArray(d[10]) || d[10].length < 1 || d[10].length > 80) throw 0;
+    if (!Array.isArray(d) || (d[0] !== 1 && d[0] !== 2) || !Array.isArray(d[10]) || d[10].length < 1 || d[10].length > 80) throw 0;
     const int = (v, a, b) => { if (!Number.isInteger(v) || v < a || v > b) throw 0; return v; };
     const num = (v, a, b) => { if (typeof v !== "number" || !isFinite(v)) throw 0; return clamp(v, a, b); };
     const txt = (v, max, keepLines) => {
@@ -1027,7 +1036,7 @@
       title: txt(d[6], 20), to: txt(d[7], 12), msg: txt(d[8], 150, true), from: txt(d[9], 8),
       flowers: d[10].map(a => {
         if (!Array.isArray(a)) throw 0;
-        return { fi: int(a[0], 0, ALL.length - 1), cr: num(a[1], -1000, 1000) / 1000, len: num(a[2], 100, 20000) / 10, ar: num(a[3], -800, 800) / 10, bend: num(a[4], -400, 400) / 1000 };
+        return { fi: int(a[0], 0, ALL.length - 1), cr: num(a[1], -1000, 1000) / 1000, len: num(a[2], 100, d[0] === 1 ? 3700 : 5600) / 10, ar: num(a[3], -800, 800) / 10, bend: num(a[4], -400, 400) / 1000 };
       })
     };
   }
@@ -1041,12 +1050,16 @@
   const isPhone = matchMedia("(pointer:coarse)").matches;
   $("cMail").onclick = async () => {
     const link = linkNow || await refreshLink(); if (!link) return;
-    const from = $("cFrom").value.trim(), su = "送你一束花";
-    const body = "送你一束花，點開就能看到花卡 👉\n" + link + (from ? "\n\n—— " + from : "");
+    // 主旨沒填：帶寄件人名字（落款），收件人看到認識的名字比較敢打開；內文沒填：用預設那句
+    const from = $("cFrom").value.trim(), su = $("mSub").value.trim() || mailSubject();
+    const body = ($("mBody").value.replace(/\r/g, "").trim() || "送你一束花，點開就能看到花卡 👉") + "\n" + link + (from ? "\n\n—— " + from : "");
     if (isPhone) { location.href = "mailto:?subject=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body); return; }
     const w = window.open("https://mail.google.com/mail/?view=cm&fs=1&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body), "_blank");
     if (w) w.opener = null; else toast("瀏覽器擋住了新視窗，改按「複製卡片連結」", 3000);
   };
+  const mailSubject = () => { const from = $("cFrom").value.trim(); return from ? from + "送你一束花" : "送你一束花"; };
+  const mailCount = () => { [["mSub", 30], ["mBody", 200]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; }); $("mSub").placeholder = mailSubject(); };
+  ["mSub", "mBody", "cFrom"].forEach(id => $(id).addEventListener("input", mailCount));
   $("cCopy").onclick = async () => {
     const link = linkNow || await refreshLink(); if (!link) return;
     try { await navigator.clipboard.writeText(link); toast("連結複製好了，貼給他就行"); }
@@ -1075,9 +1088,8 @@
     Object.assign(look, { paper: d.paper, frame: d.frame, pos: d.pos, scale: d.scale });
     $("cTitle").value = d.title; $("cTo").value = d.to; $("cMsg").value = d.msg; $("cFrom").value = d.from;
     $("envTo").textContent = "寄給" + (d.to || "你");
-    const k = G.vaseH / G.v.h;
     const bouquet = d.flowers.map(x => {
-      const src = ALL[x.fi], f = { fi: x.fi, img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: x.cr, len: x.len * k, ar: x.ar };
+      const src = ALL[x.fi], f = { fi: x.fi, img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: x.cr, nlen: x.len, ar: x.ar };
       makeEl(f); f.bend = x.bend; return f;
     });
     try { await Promise.all(bouquet.map(f => f.image.decode())); } catch { fail(); return; }
