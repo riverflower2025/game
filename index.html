@@ -137,7 +137,7 @@
   }
   .env-fallback{display:none;z-index:4}
   .cstage.card-still .env-fallback{display:block}
-  .cstage.card-still :is(.env-piece,.env-flap,.env-seal,.party-balloon){display:none}
+  .cstage.card-still :is(.env-piece,.env-flap,.env-seal){display:none}
   .env-hit{background:none;border:0;border-radius:5px;cursor:pointer;z-index:7}
   .env-hit:focus-visible{outline:2px solid #76533c;outline-offset:5px}
   .cstage.is-playing .env-hit{visibility:hidden}
@@ -145,15 +145,6 @@
   .env-caption .to{font:600 clamp(15px,3.8vw,21px)/1.4 var(--serif);letter-spacing:1.5px;overflow-wrap:anywhere}
   .env-caption .tap{margin-top:6px;font:300 14px/1.5 var(--sans);color:var(--ink2)}
   .cstage.is-playing .env-caption{opacity:0;transition:opacity .2s}
-  .party-balloon{position:absolute;top:100%;height:var(--size);width:auto;opacity:0;z-index:7;pointer-events:none}
-  .cstage.is-playing .party-balloon{animation:card-balloon 1.6s ease-out var(--delay) both}
-  @keyframes card-balloon{
-    0%{opacity:0;transform:translate(0,0) rotate(-4deg)}
-    18%{opacity:.96}
-    46%{transform:translate(var(--sway),calc(var(--lift) * .62)) rotate(4deg)}
-    73%{transform:translate(0,calc(var(--lift) * .88)) rotate(-3deg)}
-    100%{opacity:0;transform:translate(var(--sway),var(--lift)) rotate(2deg)}
-  }
   @media (prefers-reduced-motion:reduce){
     .cstage .card-scene,.cstage canvas.anim{display:none}
     .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
@@ -198,6 +189,14 @@
   .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
   .cpreview:has(> .cstage.done) + .cform .cbuy{display:block}
+  .cbuy .wide{grid-column:1/-1}
+  /* 2026-12-13：信封只給收到連結的朋友拆；寄的人插完直接看卡片 */
+  .cstage:not(.receive) .card-scene{display:none}
+  .rlead,#cMine{display:none}
+  .cardveil.receive .rlead{display:block}
+  .cardveil.receive #cMine{display:inline-flex}
+  .cpreview:has(> .cstage.done) + .cform .rlead p{display:none}
+  .cardveil.receive .cform > :not(.cbtns):not(.rlead){display:none}
   .cbuy-group + .cbuy-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .cbuy h3{font:600 15px/1.5 var(--serif);letter-spacing:1px;color:var(--river-deep);margin-bottom:6px}
   .cbuy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -252,9 +251,6 @@
             <img class="env-fallback" id="envStill" src="img/card/env-closed-full.png" alt="">
             <button class="env-hit" id="env" type="button" aria-label="拆開信封"></button>
           </div>
-          <img class="party-balloon" src="img/card/balloon-pink.png" style="left:6%;--size:21%;--delay:1.85s;--lift:-384%;--sway:15%" alt="">
-          <img class="party-balloon" src="img/card/balloon-green.png" style="left:82%;--size:20%;--delay:2.05s;--lift:-333%;--sway:-18%" alt="">
-          <img class="party-balloon" src="img/card/balloon-yellow.png" style="left:7%;--size:18%;--delay:2.25s;--lift:-256%;--sway:-14%" alt="">
           <div class="env-caption"><div class="to" id="envTo">寄給你</div><div class="tap">點封蠟章拆開</div></div>
         </div>
         <canvas class="anim" id="animCard" width="1080" height="1350"></canvas>
@@ -271,6 +267,7 @@
           <div class="osize"><span>大小</span><button type="button" id="oMinus" aria-label="花小一點">－</button><input type="range" id="oScale" min="50" max="140" step="5" value="100" aria-label="花的大小"><button type="button" id="oPlus" aria-label="花大一點">＋</button></div>
         </div>
       </div>
+      <div class="rlead" id="rLead"><h2>有人插了一束花給你</h2><p class="lead">點信封上的封蠟章，把它拆開。</p></div>
       <h2>寫幾句話，夾在花裡</h2>
       <p class="lead">寫好了，存進手機，傳給想念的人。</p>
       <label for="cTitle">標題（最多 20 字，中文、英文都行，可以不寫） <span id="cTitleN">0／20</span></label>
@@ -285,21 +282,24 @@
         <button class="pill main" id="cPlay">▶ 再看一次花開</button>
         <button class="pill ghostb" id="cSave">⤓ 存下這張卡</button>
         <button class="pill ghostb" id="cShare" hidden>傳給他</button>
+        <button class="pill ghostb" id="cMine" type="button">我也想插一束</button>
       </div>
       <div class="cbuy">
         <section class="cbuy-group">
           <h3>寄給遠方的人</h3>
           <div class="cbuy-grid">
-            <button class="pill ghostb" type="button">用 LINE 寄出</button>
-            <button class="pill ghostb" type="button">用 Gmail 寄出</button>
+            <button class="pill ghostb soon" type="button">用 LINE 寄出</button>
+            <button class="pill ghostb" type="button" id="cMail">用 Gmail 寄出</button>
+            <button class="pill ghostb wide" type="button" id="cCopy">複製卡片連結</button>
           </div>
+          <p class="cbuy-note">按「用 Gmail 寄出」會打開 Gmail，要先登入才能寄，收件人填對方的信箱就好。沒有 Gmail，就按「複製卡片連結」，貼到任何信箱或聊天軟體都行。</p>
           <p class="cbuy-status" role="status"></p>
         </section>
         <section class="cbuy-group">
           <h3>想送一束真的花？</h3>
           <div class="cbuy-grid">
-            <button class="pill ghostb cbuy-price" type="button">$799</button>
-            <button class="pill ghostb cbuy-price" type="button">$1200</button>
+            <button class="pill ghostb cbuy-price soon" type="button">$799</button>
+            <button class="pill ghostb cbuy-price soon" type="button">$1200</button>
           </div>
           <p class="cbuy-status" role="status"></p>
         </section>
@@ -538,7 +538,7 @@
     select(null);
     drag = { sx: px, sy: py, cx: e.clientX, cy: e.clientY, near: nearMouth, id: e.pointerId };
     const src = ALL[pick];
-    drag.f = { img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: 0, len: 70, ar: 0 };
+    drag.f = { fi: pick, img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: 0, len: 70, ar: 0 };
     layer.appendChild(makeEl(drag.f)); drag.f.el.classList.add("ghost");
     drag.f.el.style.zIndex = 800;
     stage.setPointerCapture(e.pointerId);
@@ -613,7 +613,7 @@
   }
   $("undo").onclick = () => { if (flowers.length) { pull(selected || flowers[flowers.length - 1]); select(null); } };
   function update() { $("count").textContent = flowers.length; $("done").disabled = !flowers.length; }
-  function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 1800); }
+  function toast(t, ms = 1800) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", ms); }
 
   // 插好了 → 直接做成卡片（沒有評分、結局、圖鑑）
   $("done").onclick = () => { if (!flowers.length) return; select(null); openCard(); };
@@ -627,6 +627,7 @@
   const stillArtReady = decoded([stillEnvelope]);
   const reduceCardMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let cardFlowers = [], cardBack = null, cardFront = null, openingCard = false, canShowEnvelope = false;
+  let receiving = false;   // true＝這是朋友點連結進來看的卡片（要拆信封）
 
   // 花和容器的範圍（單位＝插花畫面的 px，原點＝容器上緣正中間）
   function artBounds() {
@@ -636,15 +637,6 @@
       minY = Math.min(minY, py + p.oy); maxY = Math.max(maxY, Math.min(G.vaseH, py + p.oy + p.h));
     });
     return { minX, maxX, minY, maxY };
-  }
-  // 長出來的彈一下：跟插花畫面一樣（先扁後彈）
-  const lerp = (a, b, t) => a + (b - a) * t;
-  function growScale(g) {
-    if (g >= 1) return [1, 1];
-    const t = 1 - Math.pow(1 - clamp(g, 0, 1), 3);
-    if (t < .6) { const u = t / .6; return [lerp(.6, 1.03, u), lerp(0, 1.06, u)]; }
-    if (t < .82) { const u = (t - .6) / .22; return [lerp(1.03, .99, u), lerp(1.06, .98, u)]; }
-    const u = (t - .82) / .18; return [lerp(.99, 1, u), lerp(.98, 1, u)];
   }
   function drawArt(ctx, box, p) {
     const b = artBounds();
@@ -658,12 +650,14 @@
     cardFlowers.forEach((f, i) => {
       const g = p.grow ? p.grow[i] : 1;
       if (g <= 0) return;
-      const [sx, sy] = growScale(g);
+      // 2026-12-13：一枝一枝從上面輕輕飄下來，左右晃一點，落進花瓶
+      const u = clamp(g, 0, 1), e = 1 - Math.pow(1 - u, 3), left = 1 - e, dir = i % 2 ? 1 : -1;
+      const fx = Math.sin(u * Math.PI * 2) * left * box.w * .06 * dir, fy = -left * box.h * .45, rot = left * .22 * dir;
       if (!f.card || f.card.s !== s) f.card = Object.assign(paintFlower(f, s, document.createElement("canvas")), { s });
       const c = f.card;
       ctx.save();
-      ctx.globalAlpha = Math.min(1, g * 4);
-      ctx.translate(ox + f.px * s, oy + f.py * s); ctx.scale(sx, sy);
+      ctx.globalAlpha = Math.min(1, u * 2.5);
+      ctx.translate(ox + f.px * s + fx, oy + f.py * s + fy); ctx.rotate(rot);
       ctx.drawImage(c.cv, c.ox * s, c.oy * s, c.w * s, c.h * s);
       ctx.restore();
     });
@@ -818,6 +812,7 @@
     const c = $("cardCanvas"), ctx = c.getContext("2d");
     drawCard(ctx, layoutCard(ctx), FULL);
     $("finalCard").src = c.toDataURL("image/jpeg", .92);
+    if (!receiving) refreshLink();
     return true;
   }
 
@@ -884,7 +879,7 @@
     cardStage.classList.remove("is-playing", "done", "live");
     clearTimeout(lookTimer); cancelAnimationFrame(lookRaf); lookRun++;
     clearAnim();
-    if (reduceCardMotion.matches || !canShowEnvelope) {
+    if (reduceCardMotion.matches || (receiving && !canShowEnvelope)) {
       finishCard();
       return false;
     }
@@ -900,14 +895,15 @@
     cardStage.classList.add("is-playing");
     const ctx = animCanvas.getContext("2d"), L = layoutCard(ctx), n = cardFlowers.length;
     // 時間（秒）：信封 1.0～1.6 滑走；1.65 起卡片和容器淡入；接著花一枝一枝長；最後字淡入
-    const T0 = 1.65, step = Math.min(.3, 1.5 / n), F0 = T0 + .45, FEND = F0 + step * (n - 1) + .6, X0 = FEND + .1, END = X0 + .55;
+    // 寄的人那邊沒有信封，馬上開始
+    const DUR = 1.6, T0 = receiving ? 1.65 : .15, step = clamp(5 / n, .45, .9), F0 = T0 + .5, FEND = F0 + step * (n - 1) + DUR, X0 = FEND + .1, END = X0 + .55;
     const start = performance.now();
     const frame = now => {
       const t = (now - start) / 1000;
       if (t < T0) clearAnim();
       else drawCard(ctx, L, {
         base: ease((t - T0) / .5), vase: ease((t - T0) / .5),
-        grow: cardFlowers.map((_, i) => (t - F0 - i * step) / .6),
+        grow: cardFlowers.map((_, i) => (t - F0 - i * step) / DUR),
         text: ease((t - X0) / .5)
       });
       if (t >= END) { finishCard(); return; }
@@ -915,10 +911,10 @@
     };
     animRaf = requestAnimationFrame(frame);
   }
-  async function openCard() {
-    if (!flowers.length || openingCard) return;
+  async function openCard(bouquet = flowers.slice()) {
+    if (!bouquet.length || openingCard) return;
     openingCard = true;
-    const bouquet = flowers.slice(), v = VASES[vaseIdx], back = new Image(), front = new Image();
+    const v = VASES[vaseIdx], back = new Image(), front = new Image();
     back.src = v.back; front.src = v.front;
     try {
       const [motionReady, vaseReady] = await Promise.all([motionArtReady, decoded([back, front])]);
@@ -935,6 +931,7 @@
       renderCard();
       await $("finalCard").decode();
       resetCardPlayback();
+      if (!receiving) finishCard();            // 寄的人：插完直接看到卡片，不拆信封
       $("cardVeil").classList.add("open");
       const probe = new File([new Blob()], "x.jpg", { type: "image/jpeg" });
       $("cShare").hidden = !!window.claude || !(navigator.canShare && navigator.canShare({ files: [probe] }));
@@ -978,11 +975,119 @@
     }, "image/jpeg", .92);
   };
   $("cBack").onclick = () => {
+    if (receiving) { goMine(); return; }
     stopCardPlayback();
     clearTimeout(cardTimer);
     $("cardVeil").classList.remove("open");
   };
+
+  // ================= 卡片連結（2026-12-13） =================
+  // 整張卡（花、花瓶、位置、紙、框、字）壓成一串字，放在網址「#c=」後面。
+  // 「#」後面的字不會送到網站主機，也不會被存起來；川花不存任何人寫的話。
+  // 收到的人打開時，每個數字、每段字都重新檢查過才用；字只當純文字畫在卡片上。
+  const b64 = {
+    enc: u8 => { let s = ""; u8.forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
+    dec: s => { if (!/^[\w-]*$/.test(s)) throw 0; return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)); }
+  };
+  async function squeeze(bytes, pack) {
+    const r = new Blob([bytes]).stream().pipeThrough(pack ? new CompressionStream("deflate-raw") : new DecompressionStream("deflate-raw")).getReader();
+    const parts = []; let n = 0;
+    for (;;) {
+      const { done, value } = await r.read(); if (done) break;
+      n += value.length; if (n > 20000) { r.cancel().catch(() => {}); throw 0; }   // 太大一定是壞的
+      parts.push(value);
+    }
+    const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out;
+  }
+  async function packCard() {
+    const k = G.vaseH / G.v.h;                    // 換成「花瓶原尺寸」的長度，對方螢幕大小不同也一樣
+    const d = [1, vaseIdx, look.paper, look.frame, POSES.findIndex(p => p[0] === look.pos), look.scale,
+      CARD_TITLE(), $("cTo").value.trim(), $("cMsg").value.replace(/\r/g, "").trim(), $("cFrom").value.trim(),
+      cardFlowers.map(f => [f.fi, Math.round(f.cr * 1000), Math.round(f.len / k * 10), Math.round(f.ar * 10), Math.round(f.bend * 1000)])];
+    const raw = new TextEncoder().encode(JSON.stringify(d));
+    if (window.CompressionStream) { try { return "z" + b64.enc(await squeeze(raw, true)); } catch {} }
+    return "j" + b64.enc(raw);
+  }
+  async function unpackCard(s) {
+    if (s.length < 2 || s.length > 8000) throw 0;
+    let raw = b64.dec(s.slice(1));
+    if (s[0] === "z") raw = await squeeze(raw, false); else if (s[0] !== "j") throw 0;
+    const d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
+    if (!Array.isArray(d) || d[0] !== 1 || !Array.isArray(d[10]) || d[10].length < 1 || d[10].length > 80) throw 0;
+    const int = (v, a, b) => { if (!Number.isInteger(v) || v < a || v > b) throw 0; return v; };
+    const num = (v, a, b) => { if (typeof v !== "number" || !isFinite(v)) throw 0; return clamp(v, a, b); };
+    const txt = (v, max, keepLines) => {
+      if (typeof v !== "string") throw 0;
+      v = v.replace(keepLines ? /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u2028\u2029]/g : /[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, "");
+      return [...v].slice(0, max).join("");
+    };
+    return {
+      vase: int(d[1], 0, VASES.length - 1), paper: int(d[2], 0, PAPERS.length - 1), frame: int(d[3], 0, FRAMES.length - 1),
+      pos: POSES[int(d[4], 0, POSES.length - 1)][0], scale: int(d[5], 50, 140),
+      title: txt(d[6], 20), to: txt(d[7], 12), msg: txt(d[8], 150, true), from: txt(d[9], 8),
+      flowers: d[10].map(a => {
+        if (!Array.isArray(a)) throw 0;
+        return { fi: int(a[0], 0, ALL.length - 1), cr: num(a[1], -1000, 1000) / 1000, len: num(a[2], 100, 20000) / 10, ar: num(a[3], -800, 800) / 10, bend: num(a[4], -400, 400) / 1000 };
+      })
+    };
+  }
+  const linkBase = () => location.origin + location.pathname;
+  let linkNow = "", linkRun = 0;
+  function refreshLink() {
+    if (!cardFlowers.length) return Promise.resolve("");
+    const run = ++linkRun;
+    return packCard().then(s => { const u = linkBase() + "#c=" + s; if (run === linkRun) linkNow = u; return u; });
+  }
+  const isPhone = matchMedia("(pointer:coarse)").matches;
+  $("cMail").onclick = async () => {
+    const link = linkNow || await refreshLink(); if (!link) return;
+    const from = $("cFrom").value.trim(), su = "送你一束花";
+    const body = "送你一束花，點開就能看到花卡 👉\n" + link + (from ? "\n\n—— " + from : "");
+    if (isPhone) { location.href = "mailto:?subject=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body); return; }
+    const w = window.open("https://mail.google.com/mail/?view=cm&fs=1&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body), "_blank");
+    if (w) w.opener = null; else toast("瀏覽器擋住了新視窗，改按「複製卡片連結」", 3000);
+  };
+  $("cCopy").onclick = async () => {
+    const link = linkNow || await refreshLink(); if (!link) return;
+    try { await navigator.clipboard.writeText(link); toast("連結複製好了，貼給他就行"); }
+    catch { window.prompt("把這條連結複製起來，貼給他：", link); }
+  };
+
+  // ---- 朋友點連結進來：先看到信封，自己拆 ----
+  function setReceive(on) {
+    receiving = on;
+    cardStage.classList.toggle("receive", on);
+    $("cardVeil").classList.toggle("receive", on);
+    $("cBack").textContent = on ? "← 我也想插一束" : "← 回去再插";
+  }
+  function goMine() { location.replace(linkBase() + location.search); }   // 拿掉 #c=，整頁重新開始
+  $("cMine").onclick = goMine;
+  async function openReceived() {
+    // 一打開就先看到信封（圖還在載入時先不能拆）
+    setReceive(true); $("env").disabled = true; $("cardVeil").classList.add("open");
+    const fail = () => {
+      setReceive(false); $("cardVeil").classList.remove("open");
+      toast("這張卡片打不開，自己插一束吧", 4000); history.replaceState(null, "", linkBase() + location.search);
+    };
+    let d;
+    try { d = await unpackCard(location.hash.slice(3)); } catch { fail(); return; }
+    setContainer(d.vase); renderTheme();
+    Object.assign(look, { paper: d.paper, frame: d.frame, pos: d.pos, scale: d.scale });
+    $("cTitle").value = d.title; $("cTo").value = d.to; $("cMsg").value = d.msg; $("cFrom").value = d.from;
+    $("envTo").textContent = "寄給" + (d.to || "你");
+    const k = G.vaseH / G.v.h;
+    const bouquet = d.flowers.map(x => {
+      const src = ALL[x.fi], f = { fi: x.fi, img: src.img, name: src.name, cat: src.cat, size: src.size, stem: src.stem, blade: src.blade, cr: x.cr, len: x.len * k, ar: x.ar };
+      makeEl(f); f.bend = x.bend; return f;
+    });
+    try { await Promise.all(bouquet.map(f => f.image.decode())); } catch { fail(); return; }
+    bouquet.forEach(place);
+    await openCard(bouquet);
+    if ($("env").disabled && !cardStage.classList.contains("done")) fail();   // 卡片沒做成
+  }
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#c=")) location.reload(); });
   renderTheme(); update();
+  if (location.hash.startsWith("#c=")) openReceived();
 })();
 </script>
 <script>
@@ -990,7 +1095,7 @@
   let activeStatus = null;
   let statusTimer;
   document.querySelector(".cbuy").addEventListener("click", event => {
-    const button = event.target.closest(".cbuy-grid button");
+    const button = event.target.closest(".cbuy-grid button.soon");
     if (!button) return;
 
     const status = button.closest(".cbuy-group").querySelector(".cbuy-status");
