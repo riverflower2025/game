@@ -311,6 +311,7 @@
 
 <script src="flowers.js?v=1212"></script>
 <script src="vases.js?v=1212"></script>
+<script src="curtain.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -365,7 +366,6 @@
   // ---- 幾何：容器位置、瓶口前緣 ----
   // 2026-12-06 晚：花莖的下端一律在瓶口洞裡、藏在瓶口前緣後面，從洞裡長出來。
   let vaseIdx = 0;
-  const BG = { w: 1536, h: 1024, table: 0.875 };   // table：容器底部站在圖裡桌面的高度
   const edgeAt = (v, t) => {
     const e = v.edge, p = clamp(t, 0, 1) * (e.length - 1), i = Math.min(e.length - 2, Math.floor(p));
     return e[i] + (e[i + 1] - e[i]) * (p - i);
@@ -378,6 +378,7 @@
     const top = H - vb - vaseH, left = W / 2 - vaseW / 2;
     const hx0 = left + v.hole[0] * vaseW, hx1 = left + v.hole[1] * vaseW;
     // 底圖：讓圖裡的木桌剛好在容器底下
+    const BG = window.roomScene?.() ?? { w: 1536, h: 1024, table: 0.875 };
     const tableY = H - vb, bs = Math.max(W / BG.w, tableY / (BG.h * BG.table), (H + 1) / BG.h);
     const bw = BG.w * bs, bh = BG.h * bs;
     stage.style.backgroundSize = bw + "px " + bh + "px";
@@ -393,7 +394,9 @@
   }
   let G;
   setContainer(0);
-  new ResizeObserver(() => { G = geo(); flowers.forEach(place); }).observe(stage);
+  const fitRoom = () => { G = geo(); flowers.forEach(place); };
+  new ResizeObserver(fitRoom).observe(stage);
+  stage.addEventListener("room-change", fitRoom);
 
   const cm = len => Math.round(len / G.maxLen * 60);
   // 莖的下端：瓶口洞裡、前緣下面一點點（被瓶口前緣蓋住）
@@ -999,6 +1002,5 @@
   });
 })();
 </script>
-<script src="curtain.js"></script>
 </body>
 </html>

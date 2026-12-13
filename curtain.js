@@ -2,25 +2,42 @@
   const stage = document.getElementById("stage");
   const card = document.getElementById("cardVeil");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const imageDir = new URL("img/curtain/", document.currentScript.src);
-  const room = { width: 1536, height: 1024 };
-  const crop = { x: 32, width: 416, height: 752 };
-  const tile = { width: 480, height: 768 };
+  const imageDir = new URL("img/", document.currentScript.src);
+  // 座標以底圖為準。直版可在這裡加 portrait，桌面高度用圖高比例。
+  const scenes = {
+    landscape: {
+      file: "bg_room.jpg", w: 1536, h: 1024, table: .875,
+      patch: { file: "curtain/room-patch.webp", x: 32, y: 0, width: 816, height: 752 },
+      fabric: { file: "curtain/sheers.webp", x: 32, y: 0, width: 416, height: 752 },
+      tile: { x: 0, y: 0, width: 480, height: 768 },
+      // run、rise 是從窗邊到光尾的水平、垂直距離。
+      rays: [
+        { file: "curtain/sun-1.webp", x: 240, y: 70, width: 600, height: 480, run: 510, rise: 330 },
+        { file: "curtain/sun-2.webp", x: 240, y: 240, width: 600, height: 480, run: 485, rise: 335 }
+      ]
+    }
+  };
+  let current = scenes.landscape;
+  window.roomScene = () => current;
   const interval = 1000 / 30;
+  const wave = (t, period, phase = 0) => Math.sin(t * 2 * Math.PI / period + phase);
   const smooth = n => {
     const t = Math.max(0, Math.min(1, n));
     return t * t * (3 - 2 * t);
   };
 
-  async function loadImage(name) {
+  async function loadImage(dim) {
     const img = new Image();
     img.alt = "";
-    img.src = new URL(name, imageDir);
+    img.src = new URL(dim.file, imageDir);
     await img.decode();
+    if (img.naturalWidth !== (dim.width ?? dim.w) || img.naturalHeight !== (dim.height ?? dim.h)) {
+      throw new Error("場景圖片尺寸不符");
+    }
     return img;
   }
 
-  function fabricBounds(img) {
+  function motionBounds(img, crop) {
     const sample = document.createElement("canvas");
     sample.width = crop.width;
     sample.height = crop.height;
@@ -37,11 +54,11 @@
         bottom = Math.max(bottom, y + 1);
       }
     }
-    return { left: crop.x + left - 22, right: crop.x + right + 22,
-      top: Math.max(0, top - 7), bottom: bottom + 7 };
+    return { left: crop.x + left - 48, right: crop.x + right + 48,
+      top: crop.y + top - 22, bottom: crop.y + bottom + 22 };
   }
 
-  function meshRenderer(canvas, fabric) {
+  function meshRenderer(canvas, fabric, { fabric: crop, tile }) {
     const gl = canvas.getContext("webgl", {
       alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true
     });
@@ -118,7 +135,6 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.viewport(0, 0, tile.width, tile.height);
 
-    const wave = (t, period) => Math.sin(t * 2 * Math.PI / period);
     function paint(time, gust) {
       const strength = smooth(time / .9) * (1 + gust);
       let next = 0;
@@ -129,10 +145,10 @@
         for (let col = 0; col <= columns; col++) {
           const u = col / columns;
           const t = time - .52 * v - .35 * u;
-          const x = 10.2 * wave(t, 6.6) + 2.6 * wave(t + 1.5, 10.9) + 1.2 * wave(t - 2.1, 17.3);
-          const y = 3.1 * wave(t + .85, 6.6) + 1.3 * wave(t - .5, 13.7);
-          vertices[next++] = crop.x + u * crop.width + weight * x;
-          vertices[next++] = v * crop.height + weight * y;
+          const x = 21 * wave(t, 4.2) + 5 * wave(t + 1.5, 6.9) + 2.5 * wave(t - 2.1, 11.3);
+          const y = 6 * wave(t + .54, 4.2) + 2.4 * wave(t - .5, 8.7);
+          vertices[next++] = crop.x - tile.x + u * crop.width + weight * x;
+          vertices[next++] = crop.y - tile.y + v * crop.height + weight * y;
           vertices[next++] = u;
           vertices[next++] = v;
         }
@@ -147,7 +163,32 @@
     return paint;
   }
 
-  function mount(patch, fabric) {
+  function sunlight(img, { run, rise }, index) {
+    const length = Math.hypot(run, rise);
+    const dx = run / length, dy = rise / length;
+    const phase = index ? -1.0381 : 3.14277;
+    img.id = "sun-" + (index + 1);
+    img.draggable = false;
+    return (time, gust) => {
+      // 兩道光從原亮度交錯起伏。三波的最大斜率合計每秒不到 0.143。
+      const t = time - 7;
+      const light = .825 + .257 * wave(t, 17.9, phase) +
+        .089 * wave(t, 15.7, phase) + .029 * wave(t, 11.6, phase);
+      img.style.opacity = light / 1.2;
+
+      // 以靠窗的整條邊為軸，光尾沿斜線與垂直方向漂移。
+      const drift = time - index * 1.8;
+      const along = 10 * wave(drift, 13.1) + 2 * wave(drift, 18.9);
+      const across = 11 * wave(drift, 16.3) + 2 * wave(drift - .5, 4.2) + 6 * gust;
+      const fade = smooth(time / 2) / run;
+      const a = 1 + fade * (along * dx - across * dy);
+      const b = fade * (along * dy + across * dx);
+      img.style.transform = `matrix(${a},${b},0,1,0,0)`;
+    };
+  }
+
+  function mount(room, patch, fabric, rays) {
+    const { tile } = room;
     const layer = document.createElement("div");
     layer.id = "curtain";
     layer.setAttribute("aria-hidden", "true");
@@ -158,8 +199,13 @@
     canvas.id = "curtain-motion";
     canvas.width = tile.width;
     canvas.height = tile.height;
-    const paint = meshRenderer(canvas, fabric);
-    const bounds = fabricBounds(fabric);
+    const cloth = meshRenderer(canvas, fabric, room);
+    const lights = rays.map((img, i) => sunlight(img, room.rays[i], i));
+    function paint(time, wind) {
+      lights.forEach(draw => draw(time, wind));
+      cloth(time, wind);
+    }
+    const bounds = [motionBounds(fabric, room.fabric), ...rays.map((img, i) => motionBounds(img, room.rays[i]))];
     let frame = null, lastPaint = null, elapsed = 0, puff = null;
     let intersects = false, inStage = false, active = true;
 
@@ -207,15 +253,21 @@
       const backgroundWidth = parseFloat(stage.style.backgroundSize);
       const position = stage.style.backgroundPosition.split(" ").map(parseFloat);
       const inline = backgroundWidth > 0 && position.length === 2 && position.every(Number.isFinite);
-      const s = inline ? backgroundWidth / room.width : Math.max(width / room.width, height / room.height);
-      const x = inline ? position[0] : (width - room.width * s) / 2;
-      const y = inline ? position[1] : height - room.height * s;
-      for (const [element, dim] of [[patch, crop], [canvas, tile]]) {
-        element.style.cssText = "position:absolute;display:block;pointer-events:none;" +
-          `left:${x + (dim.x || 0) * s}px;top:${y}px;width:${dim.width * s}px;height:${dim.height * s}px`;
+      const s = inline ? backgroundWidth / room.w : Math.max(width / room.w, height / room.h);
+      const x = inline ? position[0] : (width - room.w * s) / 2;
+      const y = inline ? position[1] : height - room.h * s;
+      function place(element, dim) {
+        Object.assign(element.style, {
+          position: "absolute", display: "block", pointerEvents: "none",
+          left: x + dim.x * s + "px", top: y + dim.y * s + "px",
+          width: dim.width * s + "px", height: dim.height * s + "px"
+        });
       }
-      inStage = x + bounds.right * s > 0 && x + bounds.left * s < width &&
-        y + bounds.bottom * s > 0 && y + bounds.top * s < height;
+      place(patch, room.patch);
+      place(canvas, tile);
+      rays.forEach((img, i) => place(img, room.rays[i]));
+      inStage = bounds.some(box => x + box.right * s > 0 && x + box.left * s < width &&
+        y + box.bottom * s > 0 && y + box.top * s < height);
       schedule();
     }
 
@@ -224,9 +276,7 @@
     }
 
     function onReduced() {
-      elapsed = 0;
-      puff = null;
-      paint(0, 0);
+      layer.hidden = reduced.matches;
       schedule();
     }
 
@@ -240,10 +290,16 @@
       schedule();
     }, { threshold: [0, .000001] });
 
-    layer.append(patch, canvas);
+    rays.forEach((img, i) => {
+      img.style.transformOrigin = room.rays[i].run > 0 ? "left center" : "right center";
+      img.style.willChange = "transform, opacity";
+      lights[i](0, 0);
+    });
+    layer.append(patch, ...rays, canvas);
+    onReduced();
     size();
     stage.prepend(layer);
-    visible.observe(canvas);
+    visible.observe(patch);
     resize.observe(stage);
     changes.observe(stage, { attributes: true, attributeFilter: ["style"] });
     changes.observe(card, { attributes: true, attributeFilter: ["class"] });
@@ -251,7 +307,7 @@
     document.addEventListener("visibilitychange", schedule);
     reduced.addEventListener("change", onReduced);
 
-    canvas.addEventListener("webglcontextlost", () => {
+    function unmount() {
       active = false;
       schedule();
       visible.disconnect();
@@ -261,14 +317,32 @@
       document.removeEventListener("visibilitychange", schedule);
       reduced.removeEventListener("change", onReduced);
       layer.remove();
-    }, { once: true });
+    }
+    canvas.addEventListener("webglcontextlost", unmount, { once: true });
+    return unmount;
   }
 
-  Promise.all([loadImage("room-patch.webp"), loadImage("sheers.webp")])
-    .then(([patch, fabric]) => {
-      if ([patch, fabric].every(img => img.naturalWidth === crop.width && img.naturalHeight === crop.height)) {
-        mount(patch, fabric);
+  const portrait = matchMedia("(orientation: portrait)");
+  let unmount, request = 0;
+  async function changeRoom() {
+    const room = (portrait.matches && scenes.portrait) || scenes.landscape;
+    const id = ++request;
+    if (room === current && unmount) return;
+    try {
+      const [background, patch, fabric, ...rays] =
+        await Promise.all([room, room.patch, room.fabric, ...room.rays].map(loadImage));
+      if (id !== request) return;
+      unmount?.();
+      if (current !== room) {
+        current = room;
+        stage.style.backgroundImage = `url("${background.src}")`;
+        stage.dispatchEvent(new Event("room-change"));
       }
-    })
-    .catch(() => {}); // 兩層都到齊才能一起換上。
+      unmount = mount(room, patch, fabric, rays);
+    } catch {
+      // 圖或繪圖功能不可用時，保留完整的原背景。
+    }
+  }
+  if (scenes.portrait) portrait.addEventListener("change", changeRoom);
+  changeRoom();
 })();
