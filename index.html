@@ -145,10 +145,14 @@
   .env-caption .to{font:600 clamp(15px,3.8vw,21px)/1.4 var(--serif);letter-spacing:1.5px;overflow-wrap:anywhere}
   .env-caption .tap{margin-top:6px;font:300 14px/1.5 var(--sans);color:var(--ink2)}
   .cstage.is-playing .env-caption{opacity:0;transition:opacity .2s}
+  /* 手機開了「減少動態效果」：先直接給完整花卡；客人自己按「看拆信封動畫」才播（.force-motion） */
   @media (prefers-reduced-motion:reduce){
-    .cstage .card-scene,.cstage canvas.anim{display:none}
-    .cstage img.final,.cstage.is-playing img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
+    .cstage:not(.force-motion) .card-scene,.cstage:not(.force-motion) canvas.anim{display:none}
+    .cstage:not(.force-motion) img.final,.cstage.is-playing:not(.force-motion) img.final{visibility:visible;opacity:1;animation:none;pointer-events:auto}
   }
+  .motion-note{display:none;margin:8px 0 0;text-align:center;font:400 13px/1.6 var(--sans);color:var(--ink2)}
+  .motion-note button{margin-left:4px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--pink-deep);font:inherit;cursor:pointer}
+  .motion-note.show{display:block}
   .snd{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--pink-deep);cursor:pointer}
   .snd svg{width:22px;height:22px;display:block}
   .snd .off{display:none}
@@ -258,6 +262,7 @@
         <canvas class="anim" id="animCard" width="1080" height="1350"></canvas>
         <img class="final" id="finalCard" alt="做好的卡片">
       </div>
+      <p class="motion-note" id="motionNote">你的手機關掉了動畫，所以直接給你看花卡。<button type="button" id="motionPlay">看拆信封動畫</button></p>
     </div>
     <div class="cform">
       <div class="copts" id="copts">
@@ -296,9 +301,10 @@
           <div class="cbuy-grid">
             <button class="pill ghostb soon" type="button">用 LINE 寄出</button>
             <button class="pill ghostb" type="button" id="cMail">用 Gmail 寄出</button>
-            <button class="pill ghostb wide" type="button" id="cCopy">複製卡片連結</button>
+            <button class="pill ghostb" type="button" id="cRich">複製漂亮信件</button>
+            <button class="pill ghostb" type="button" id="cCopy">複製卡片連結</button>
           </div>
-          <p class="cbuy-note">按「用 Gmail 寄出」會打開 Gmail，要先登入才能寄，收件人填對方的信箱就好。沒有 Gmail，就按「複製卡片連結」，貼到任何信箱或聊天軟體都行。</p>
+          <p class="cbuy-note">按「用 Gmail 寄出」會打開 Gmail，要先登入才能寄，收件人填對方的信箱就好。想讓信更好看，按「複製漂亮信件」，到信件內文貼上，長長的連結會變成「點這裡打開花卡」。傳 LINE 或其他聊天軟體，就按「複製卡片連結」。</p>
           <p class="cbuy-status" role="status"></p>
         </section>
         <section class="cbuy-group">
@@ -573,7 +579,7 @@
     if (e.type === "pointerup") { const p = fromPointer(e.clientX - r.left, e.clientY - r.top); p.nlen = p.len / curK(); Object.assign(f, p); place(f); }   // 畫很快也要算到最後一點
     else if (!f.paint) { f.el.remove(); drag = null; label.style.display = "none"; return; }
     drag = null; label.style.display = "none";
-    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && near) { f.el.remove(); return; }   // 只是點一下就不插
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 8) { f.el.remove(); return; }   // 只是點一下（不管點哪裡）就不插，要畫出一條線才插（12/14）
     f.el.classList.remove("ghost"); f.id = ++uid; flowers.push(f); restack(); grow(f); plugSound(); update();
     stage.dispatchEvent(new Event("curtain-gust"));
     $("hint").style.opacity = 0;
@@ -877,29 +883,38 @@
     clearTimeout(cardReplayTimer);
     cancelAnimationFrame(animRaf); animRaf = 0;
   }
+  // 「減少動態效果」只是手機告訴網站「這個人不愛動來動去」：我們先照做；客人自己按了才播（12/14）
+  let forceMotion = false;
+  const noMotion = () => reduceCardMotion.matches && !forceMotion;
+  function letMotion() { forceMotion = true; cardStage.classList.add("force-motion"); showMotionNote(); }
+  function showMotionNote() {
+    $("motionNote").classList.toggle("show", receiving && canShowEnvelope && noMotion() && cardStage.classList.contains("done"));
+  }
   function finishCard() {
     stopCardPlayback();
     cardStage.classList.remove("is-playing");
     cardStage.classList.add("done");
     $("env").disabled = true;
+    showMotionNote();
   }
   function resetCardPlayback() {
     stopCardPlayback();
     cardStage.classList.remove("is-playing", "done", "live");
     clearTimeout(lookTimer); cancelAnimationFrame(lookRaf); lookRun++;
     clearAnim();
-    if (reduceCardMotion.matches || (receiving && !canShowEnvelope)) {
+    if (noMotion() || (receiving && !canShowEnvelope)) {
       finishCard();
       return false;
     }
     $("env").disabled = false;
+    showMotionNote();
     return true;
   }
   const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   function playCard() {
     if (cardStage.classList.contains("is-playing") || cardStage.classList.contains("done")) return;
     clearTimeout(cardReplayTimer);
-    if (reduceCardMotion.matches) { finishCard(); return; }
+    if (noMotion()) { finishCard(); return; }
     $("env").disabled = true;
     cardStage.classList.add("is-playing");
     const ctx = animCanvas.getContext("2d"), L = layoutCard(ctx), n = cardFlowers.length;
@@ -951,7 +966,14 @@
     }
   }
   $("env").onclick = playCard;
+  $("motionPlay").onclick = () => {
+    letMotion();
+    if (!resetCardPlayback()) return;
+    cardStage.scrollIntoView({ block: "nearest" });
+    cardReplayTimer = setTimeout(playCard, 420);
+  };
   $("cPlay").onclick = () => {
+    if (reduceCardMotion.matches) letMotion();   // 客人自己按「再看一次花開」＝想看動畫
     if (!resetCardPlayback()) return;
     cardStage.scrollIntoView({ block: "nearest" });
     cardReplayTimer = setTimeout(playCard, 420);
@@ -1051,13 +1073,37 @@
   $("cMail").onclick = async () => {
     const link = linkNow || await refreshLink(); if (!link) return;
     // 主旨沒填：帶寄件人名字（落款），收件人看到認識的名字比較敢打開；內文沒填：用預設那句
-    const from = $("cFrom").value.trim(), su = $("mSub").value.trim() || mailSubject();
-    const body = ($("mBody").value.replace(/\r/g, "").trim() || "送你一束花，點開就能看到花卡 👉") + "\n" + link + (from ? "\n\n—— " + from : "");
+    const su = $("mSub").value.trim() || mailSubject(), body = mailText(link);
     if (isPhone) { location.href = "mailto:?subject=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body); return; }
     const w = window.open("https://mail.google.com/mail/?view=cm&fs=1&su=" + encodeURIComponent(su) + "&body=" + encodeURIComponent(body), "_blank");
     if (w) w.opener = null; else toast("瀏覽器擋住了新視窗，改按「複製卡片連結」", 3000);
   };
   const mailSubject = () => { const from = $("cFrom").value.trim(); return from ? from + "送你一束花" : "送你一束花"; };
+  // 信件內文（12/14）：先讀到想說的話和署名，長長的連結放最後一行
+  const mailWords = () => $("mBody").value.replace(/\r/g, "").trim() || "送你一束花，點開就能看到花卡。";
+  const mailText = link => { const from = $("cFrom").value.trim(); return mailWords() + (from ? "\n\n—— " + from : "") + "\n\n🌷 點下面的連結，打開花卡\n" + link; };
+  // 「複製漂亮信件」：複製成有超連結的格式，貼進信裡只看到「點這裡打開花卡」。客人寫的字一律跳脫，只當普通字
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const mailHtml = link => {
+    const from = $("cFrom").value.trim();
+    return '<div style="font-size:15px;line-height:1.7">' + esc(mailWords()).replace(/\n/g, "<br>") + "</div>"
+      + (from ? '<div style="font-size:15px;line-height:1.7"><br>—— ' + esc(from) + "</div>" : "")
+      + '<div style="font-size:15px;line-height:1.7"><br><a href="' + esc(link) + '">🌷 點這裡打開花卡</a></div>';
+  };
+  $("cRich").onclick = () => {
+    // 先在按下的那一刻把剪貼簿要的東西交出去（iPhone 規定要在按鈕這一下裡面做），連結還沒算好就交「等一下會好」的
+    const linkP = linkNow ? Promise.resolve(linkNow) : refreshLink();
+    const plain = () => { linkP.then(link => navigator.clipboard.writeText(mailText(link))).then(() => toast("信件複製好了，到信件內文貼上就行", 2600)).catch(() => linkP.then(link => window.prompt("把這段複製起來，貼到信件內文：", mailText(link)))); };
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { plain(); return; }
+    let item;
+    try {
+      item = new ClipboardItem({
+        "text/html": linkP.then(link => new Blob([mailHtml(link)], { type: "text/html" })),
+        "text/plain": linkP.then(link => new Blob([mailText(link)], { type: "text/plain" }))
+      });
+    } catch { plain(); return; }
+    navigator.clipboard.write([item]).then(() => toast("漂亮信件複製好了，到信件內文貼上就行", 2600)).catch(plain);
+  };
   const mailCount = () => { [["mSub", 30], ["mBody", 200]].forEach(([id, max]) => { $(id + "N").textContent = [...$(id).value].length + "／" + max; }); $("mSub").placeholder = mailSubject(); };
   ["mSub", "mBody", "cFrom"].forEach(id => $(id).addEventListener("input", mailCount));
   $("cCopy").onclick = async () => {
