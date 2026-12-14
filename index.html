@@ -846,9 +846,16 @@
     if (!cardFlowers.length) return false;
     const c = $("cardCanvas"), ctx = c.getContext("2d");
     drawCard(ctx, layoutCard(ctx), FULL);
-    $("finalCard").src = c.toDataURL("image/jpeg", .92);
+    const url = $("finalCard").src = c.toDataURL("image/jpeg", .92);
     if (!receiving) refreshLink();
-    return true;
+    return url;
+  }
+  // 把剛做好的圖直接變成檔案。不用 toBlob：瀏覽器忙的時候它會排隊，電腦最慢等到快 7 秒
+  function cardFile(url) {
+    if (!url.startsWith("data:image/jpeg;base64,")) throw 0;
+    const bin = atob(url.slice(url.indexOf(",") + 1)), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: "image/jpeg" });
   }
 
   // ---- 換紙、框線、位置、大小…：馬上畫給她看，停手後再存成圖 ----
@@ -1002,27 +1009,26 @@
   let claudeDL = null;
   if (window.claude && window.claude.use) window.claude.use("downloads").then(x => { claudeDL = x; }).catch(() => {});
   $("cSave").onclick = () => {
-    if (!renderCard()) return;
-    $("cardCanvas").toBlob(b => {
-      if (!b) { toast("存不下來，再試一次"); return; }
-      if (claudeDL) {
-        claudeDL.save({ filename: "川花_插花卡片.jpg", data: b })
-          .then(() => toast("存好了"))
-          .catch(e => toast(e && e.code === "declined" ? "這次沒存" : "這裡存不了，請長按卡片圖存起來"));
-        return;
-      }
-      const download = () => {
-        const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_插花卡片.jpg";
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("存好了");
-      };
-      // 手機：跳出分享選單，從那裡存進相簿；電腦、沒有分享選單的手機：直接下載
-      const file = new File([b], "川花_插花卡片.jpg", { type: "image/jpeg" });
-      if (!window.claude && isPhone && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file] }).catch(e => { if (!e || e.name !== "AbortError") download(); });   // 自己關掉選單就不動作
-        return;
-      }
-      download();
-    }, "image/jpeg", .92);
+    const url = renderCard(); if (!url) return;
+    let b; try { b = cardFile(url); } catch { toast("存不下來，再試一次"); return; }
+    if (claudeDL) {
+      claudeDL.save({ filename: "川花_插花卡片.jpg", data: b })
+        .then(() => toast("存好了"))
+        .catch(e => toast(e && e.code === "declined" ? "這次沒存" : "這裡存不了，請長按卡片圖存起來"));
+      return;
+    }
+    const download = () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "川花_插花卡片.jpg";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast("存好了");
+    };
+    // 手機：跳出分享選單，從那裡存進相簿；電腦、沒有分享選單的手機：直接下載
+    const file = new File([b], "川花_插花卡片.jpg", { type: "image/jpeg" });
+    if (!window.claude && isPhone && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // 自己關掉選單（AbortError）、選單已經開著又按一次（InvalidStateError）：不動作
+      navigator.share({ files: [file] }).catch(e => { if (!e || (e.name !== "AbortError" && e.name !== "InvalidStateError")) download(); });
+      return;
+    }
+    download();
   };
   $("cBack").onclick = () => {
     if (receiving) { goMine(); return; }
