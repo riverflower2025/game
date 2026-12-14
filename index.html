@@ -193,7 +193,6 @@
   .cbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .cbuy{display:none;margin-top:18px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
   .cpreview:has(> .cstage.done) + .cform .cbuy{display:block}
-  .cbuy .wide{grid-column:1/-1}
   .cform textarea.mbody{height:84px}
   .cbuy #mBody{margin-bottom:10px}
   /* 2026-12-13：信封只給收到連結的朋友拆；寄的人插完直接看卡片 */
@@ -210,8 +209,22 @@
   .cbuy .cbuy-price{background:var(--pink-light);border-color:var(--line);color:var(--pink-deep);font-size:20px}
   .cbuy .pill:hover{filter:brightness(.97)}
   .cbuy .pill:focus-visible{outline:2px solid var(--river-deep);outline-offset:2px}
-  .cbuy-note,.cbuy-status{font:400 13px/1.5 var(--sans);color:var(--ink2)}
-  .cbuy-note,.cbuy-status:not(:empty){margin-top:6px}
+  .cbuy-status{font:400 13px/1.5 var(--sans);color:var(--ink2)}
+  .cbuy-status:not(:empty){margin-top:6px}
+  /* 2026-12-14：寄送三顆。電腦：按鈕一排、說明在下面；平板和手機：按鈕在左、說明在右。粉藍跟買花的粉紅同明度、同彩度 */
+  .send{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;margin-top:4px;font:400 13px/1.6 var(--sans);color:var(--ink)}
+  .send-row{display:contents}
+  .cbuy .send .pill{background:#D5DBE9;border-color:var(--line);color:#3353A0;padding:8px 4px;white-space:nowrap;margin-bottom:6px}
+  .send p{order:1;grid-column:1/-1;padding:9px 0}
+  .send-row + .send-row p{border-top:1px solid var(--line)}
+  @media (max-width:959px){
+    .send{display:block}
+    .send-row{display:grid;grid-template-columns:118px 1fr;column-gap:12px;align-items:center;padding:10px 0}
+    .send-row + .send-row{border-top:1px solid var(--line)}
+    .cbuy .send .pill{margin:0}
+    .send-row p,.send-row + .send-row p{border:0;padding:0;grid-column:auto}
+    .send p .n{display:none}
+  }
 </style>
 </head>
 <body>
@@ -297,13 +310,11 @@
           <input id="mSub" maxlength="30" placeholder="送你一束花">
           <label for="mBody">信件內文（可以不填，花卡連結會自動附在後面） <span id="mBodyN">0／200</span></label>
           <textarea id="mBody" class="mbody" maxlength="200" placeholder="送你一束花，點開就能看到花卡"></textarea>
-          <div class="cbuy-grid">
-            <button class="pill ghostb" type="button" id="cMail">Gmail寄出</button>
-            <button class="pill ghostb" type="button" id="cRich">自己寄Gmail</button>
-            <button class="pill ghostb wide" type="button" id="cCopy">其他方式傳送</button>
+          <div class="send">
+            <div class="send-row"><button class="pill ghostb" type="button" id="cMail">Gmail寄出</button><p><span class="n">Gmail寄出：</span>最快，信會自動寫好，但信裡會有一長串連結。</p></div>
+            <div class="send-row"><button class="pill ghostb" type="button" id="cRich">自己寄Gmail</button><p><span class="n">自己寄Gmail：</span>信最好看，連結會變成一句話，但要自己開新信貼上。</p></div>
+            <div class="send-row"><button class="pill ghostb" type="button" id="cCopy">其他方式傳送</button><p><span class="n">其他方式傳送：</span>LINE 和訊息都能傳，但只會複製連結，沒有信件內文。</p></div>
           </div>
-          <p class="cbuy-note">Gmail寄出：信會先幫你寫好，填上對方的信箱就能寄。用電腦寄，要先登入 Gmail。</p>
-          <p class="cbuy-note">自己寄Gmail：信會先幫你複製好。打開 Gmail 寫新信，在內文貼上，長長的連結會變成「點這裡打開花卡」。</p>
         </section>
         <section class="cbuy-group">
           <h3>想送一束真的花？</h3>
