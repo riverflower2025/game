@@ -334,12 +334,22 @@
 
   // ---- 聲音：音樂和插花聲綁同一顆喇叭。瀏覽器規定要碰一下畫面才能出聲，所以第一次碰才開始放 ----
   // 音樂檔前後各多 0.5 秒，從中間那一圈繞，接起來沒有空隙
-  const snd = { on: true, ctx: null, gain: null, bgm: null, plugs: [], last: -1 };
+  const snd = { on: true, ctx: null, gain: null, bgm: null, plugs: [], last: -1, hush: 0 };
   const LOOP_IN = .5, LOOP_LEN = 96 * 60 / 92;
   try { snd.on = localStorage.getItem("ch_game_sound") !== "off"; } catch {}
   const sndButtons = [...document.querySelectorAll(".snd")];
   function showSound() {
     sndButtons.forEach(b => { b.setAttribute("aria-pressed", snd.on); b.setAttribute("aria-label", snd.on ? "關掉聲音" : "打開聲音"); b.title = snd.on ? "關掉聲音" : "打開聲音"; });
+  }
+  function fadeSound(to, sec) {
+    const g = snd.gain.gain, t = snd.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + sec);
+  }
+  // 關掉時先很快變小聲再停；直接切斷喇叭會「啪」一聲
+  function stopSound() {
+    if (!snd.ctx) return;
+    fadeSound(0, .25); clearTimeout(snd.hush);
+    snd.hush = setTimeout(() => { if (!snd.on) snd.ctx.suspend().catch(() => {}); }, 600);
   }
   function startSound() {
     if (!snd.on || document.hidden) return;
@@ -355,6 +365,7 @@
         src.connect(g); g.connect(snd.gain); src.start(0, LOOP_IN);
       }).catch(() => {});
     }
+    if (snd.gain.gain.value < 1) fadeSound(1, .25);
     if (snd.ctx.state !== "running") snd.ctx.resume().catch(() => {});
   }
   function plugSound() {
@@ -367,7 +378,7 @@
   sndButtons.forEach(b => b.onclick = () => {
     snd.on = !snd.on; showSound();
     try { localStorage.setItem("ch_game_sound", snd.on ? "on" : "off"); } catch {}
-    if (snd.on) startSound(); else if (snd.ctx) snd.ctx.suspend().catch(() => {});
+    if (snd.on) startSound(); else stopSound();
   });
   ["pointerup", "keydown"].forEach(t => window.addEventListener(t, e => { if (!(e.target.closest && e.target.closest(".snd"))) startSound(); }, true));
   document.addEventListener("visibilitychange", () => { if (!snd.ctx) return; if (document.hidden) snd.ctx.suspend().catch(() => {}); else if (snd.on) startSound(); });
